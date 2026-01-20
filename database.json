@@ -1,0 +1,501 @@
+{
+  "version": "1.0",
+  "lastUpdated": "2026-01-20",
+  "nameDatabase": {
+    "cultures": [
+      {
+        "id": "chinese",
+        "name": "中文",
+        "maleNames": [
+          "张伟", "李明", "王芳", "刘伟", "王秀英", "李秀英", "李娜", "张秀英", "刘伟", "王芳"
+        ],
+        "femaleNames": [
+          "王芳", "李娜", "张秀英", "李秀英", "王秀英", "张敏", "李静", "王静", "刘伟", "王秀兰"
+        ],
+        "surnames": ["王", "李", "张", "刘", "陈", "杨", "赵", "黄", "周", "吴"]
+      },
+      {
+        "id": "western",
+        "name": "西方",
+        "maleNames": [
+          "John", "James", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles"
+        ],
+        "femaleNames": [
+          "Mary", "Patricia", "Linda", "Barbara", "Elizabeth", "Jennifer", "Maria", "Susan", "Margaret", "Dorothy"
+        ],
+        "surnames": ["Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"]
+      },
+      {
+        "id": "japanese",
+        "name": "日本",
+        "maleNames": [
+          "佐藤", "铃木", "高桥", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤"
+        ],
+        "femaleNames": [
+          "佐藤", "铃木", "高桥", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤"
+        ],
+        "surnames": ["佐藤", "铃木", "高桥", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤"]
+      }
+    ]
+  },
+  "traitsDatabase": {
+    "appearance": [
+      {
+        "id": "appearance_1",
+        "name": "高大魁梧",
+        "description": "身材高大，肌肉发达，给人以强壮有力的印象",
+        "category": "body",
+        "gender": "male",
+        "rarity": "common"
+      },
+      {
+        "id": "appearance_2",
+        "name": "娇小玲珑",
+        "description": "身材小巧，体态轻盈，给人以可爱柔弱的印象",
+        "category": "body",
+        "gender": "female",
+        "rarity": "common"
+      },
+      {
+        "id": "appearance_3",
+        "name": "眉清目秀",
+        "description": "眉毛清晰，眼睛明亮，容貌清秀",
+        "category": "face",
+        "gender": "both",
+        "rarity": "common"
+      },
+      {
+        "id": "appearance_4",
+        "name": "仪表堂堂",
+        "description": "容貌端正，举止大方，给人以高贵优雅的印象",
+        "category": "face",
+        "gender": "both",
+        "rarity": "rare"
+      },
+      {
+        "id": "appearance_5",
+        "name": "相貌平平",
+        "description": "容貌普通，没有特别突出的特征",
+        "category": "face",
+        "gender": "both",
+        "rarity": "common"
+      }
+    ],
+    "personality": [
+      {
+        "id": "personality_1",
+        "name": "开朗活泼",
+        "description": "性格外向，喜欢与人交往，充满活力",
+        "category": "temperament",
+        "rarity": "common"
+      },
+      {
+        "id": "personality_2",
+        "name": "内向害羞",
+        "description": "性格内向，不善于与人交往，容易害羞",
+        "category": "temperament",
+        "rarity": "common"
+      },
+      {
+        "id": "personality_3",
+        "name": "聪明机智",
+        "description": "头脑灵活，反应迅速，善于解决问题",
+        "category": "intelligence",
+        "rarity": "rare"
+      },
+      {
+        "id": "personality_4",
+        "name": "勇敢无畏",
+        "description": "面对困难和危险时毫不畏惧，勇往直前",
+        "category": "courage",
+        "rarity": "rare"
+      },
+      {
+        "id": "personality_5",
+        "name": "谨慎小心",
+        "description": "做事谨慎，考虑周全，避免冒险",
+        "category": "caution",
+        "rarity": "common"
+      }
+    ],
+    "talents": [
+      {
+        "id": "talent_1",
+        "name": "音乐天赋",
+        "description": "对音乐有特殊的敏感度和表现力",
+        "category": "artistic",
+        "rarity": "rare"
+      },
+      {
+        "id": "talent_2",
+        "name": "运动天赋",
+        "description": "在体育运动方面有出色的表现",
+        "category": "physical",
+        "rarity": "rare"
+      },
+      {
+        "id": "talent_3",
+        "name": "学术天赋",
+        "description": "在学术研究方面有突出的能力",
+        "category": "intellectual",
+        "rarity": "rare"
+      },
+      {
+        "id": "talent_4",
+        "name": "领导才能",
+        "description": "具有出色的领导能力和组织能力",
+        "category": "social",
+        "rarity": "epic"
+      },
+      {
+        "id": "talent_5",
+        "name": "手工技艺",
+        "description": "在手工制作方面有精湛的技艺",
+        "category": "craftsmanship",
+        "rarity": "common"
+      }
+    ]
+  },
+  "backgroundDatabase": {
+    "templates": [
+      {
+        "id": "background_1",
+        "name": "普通家庭",
+        "description": "出生在一个普通的家庭，父母都是工薪阶层，过着平凡的生活。",
+        "variables": ["familyMembers", "childhoodMemory", "familyTradition"],
+        "example": "出生在一个普通的{culture}家庭，父母都是工薪阶层，有{familyMembers}个兄弟姐妹。小时候最喜欢{childhoodMemory}，家里有{familyTradition}的传统。"
+      },
+      {
+        "id": "background_2",
+        "name": "富裕家庭",
+        "description": "出生在一个富裕的家庭，从小过着衣食无忧的生活，接受良好的教育。",
+        "variables": ["familyBusiness", "luxuryItem", "privilegedExperience"],
+        "example": "出生在一个富裕的{culture}家庭，家族经营着{familyBusiness}，从小就拥有{luxuryItem}，曾有过{privilegedExperience}的经历。"
+      },
+      {
+        "id": "background_3",
+        "name": "贫困家庭",
+        "description": "出生在一个贫困的家庭，从小就经历了生活的艰辛，学会了坚强和独立。",
+        "variables": ["hardship", "lessonLearned", "hopeForFuture"],
+        "example": "出生在一个贫困的{culture}家庭，从小就经历了{hardship}的艰辛，从中学会了{lessonLearned}，一直对未来充满{hopeForFuture}。"
+      },
+      {
+        "id": "background_4",
+        "name": "单亲家庭",
+        "description": "出生在一个单亲家庭，由父亲或母亲独自抚养长大。",
+        "variables": ["parentRole", "challenges", "supportSystem"],
+        "example": "出生在一个单亲家庭，由{parentRole}独自抚养长大，成长过程中遇到了{challenges}的挑战，多亏了{supportSystem}的支持才得以克服。"
+      },
+      {
+        "id": "background_5",
+        "name": "特殊家庭",
+        "description": "出生在一个特殊的家庭，如艺术家家庭、科学家家庭、军人家庭等。",
+        "variables": ["familyProfession", "uniqueUpbringing", "influentialFigure"],
+        "example": "出生在一个{familyProfession}家庭，从小就接受了{uniqueUpbringing}的教育，受到了{influentialFigure}的深刻影响。"
+      }
+    ],
+    "variables": {
+      "familyMembers": ["1", "2", "3", "4", "5"],
+      "childhoodMemory": ["和小伙伴一起玩耍", "跟着父母去旅行", "收到喜欢的礼物", "学会骑自行车", "参加学校活动"],
+      "familyTradition": ["每年春节团聚", "周末一起做饭", "定期去看望祖父母", "一起庆祝生日", "假期一起旅行"],
+      "familyBusiness": ["房地产公司", "连锁酒店", "科技企业", "制造业工厂", "金融投资公司"],
+      "luxuryItem": ["私人飞机", "豪华游艇", "限量版跑车", "名贵珠宝", "私人岛屿"],
+      "privilegedExperience": ["去国外留学", "参加高端社交活动", "与名人会面", "乘坐私人飞机", "住在豪华别墅"],
+      "hardship": ["没钱上学", "吃不饱饭", "没有固定住所", "父母生病", "被人欺负"],
+      "lessonLearned": ["珍惜每一分钱", "靠自己努力改变命运", "保持乐观心态", "学会感恩", "团结互助"],
+      "hopeForFuture": ["考上好大学", "找到好工作", "改善家庭条件", "帮助更多人", "实现自己的梦想"],
+      "parentRole": ["父亲", "母亲", "祖父母", "叔叔阿姨", "养父母"],
+      "challenges": ["经济困难", "社会歧视", "缺乏关爱", "学习压力", "健康问题"],
+      "supportSystem": ["老师的帮助", "朋友的支持", "社会福利机构", "好心人的资助", "自己的努力"],
+      "familyProfession": ["艺术家", "科学家", "军人", "医生", "教师"],
+      "uniqueUpbringing": ["严格的军事化", "自由的艺术化", "科学的理性化", "人文的感性化", "传统的保守化"],
+      "influentialFigure": ["父母", "老师", "名人", "书中的人物", "生活中的榜样"]
+    }
+  },
+  "professionDatabase": {
+    "categories": [
+      {
+        "id": "combat",
+        "name": "战斗类",
+        "professions": [
+          {
+            "id": "warrior",
+            "name": "战士",
+            "description": "擅长近身战斗，拥有强大的力量和防御力。",
+            "baseStats": {"strength": 10, "endurance": 8, "agility": 5, "intelligence": 3, "charisma": 4},
+            "startingSkills": ["swordsmanship", "shield_usage", "heavy_armor"]
+          },
+          {
+            "id": "mage",
+            "name": "法师",
+            "description": "擅长使用魔法，拥有强大的智力和魔法亲和力。",
+            "baseStats": {"strength": 3, "endurance": 4, "agility": 5, "intelligence": 10, "charisma": 6},
+            "startingSkills": ["arcane_magic", "spell_casting", "magic_theory"]
+          },
+          {
+            "id": "rogue",
+            "name": "盗贼",
+            "description": "擅长潜行和暗杀，拥有出色的敏捷和感知能力。",
+            "baseStats": {"strength": 5, "endurance": 5, "agility": 10, "intelligence": 6, "charisma": 7},
+            "startingSkills": ["stealth", "lockpicking", "dagger_fighting"]
+          }
+        ]
+      },
+      {
+        "id": "civilian",
+        "name": "民用类",
+        "professions": [
+          {
+            "id": "merchant",
+            "name": "商人",
+            "description": "擅长经商和谈判，拥有出色的 charisma 和商业头脑。",
+            "baseStats": {"strength": 4, "endurance": 5, "agility": 6, "intelligence": 7, "charisma": 10},
+            "startingSkills": ["trade", "negotiation", "appraisal"]
+          },
+          {
+            "id": "blacksmith",
+            "name": "铁匠",
+            "description": "擅长打造武器和防具，拥有出色的力量和手工技艺。",
+            "baseStats": {"strength": 9, "endurance": 8, "agility": 6, "intelligence": 5, "charisma": 4},
+            "startingSkills": ["blacksmithing", "metalworking", "weapon_repair"]
+          },
+          {
+            "id": "healer",
+            "name": "治疗者",
+            "description": "擅长治疗伤病，拥有出色的智力和慈悲心。",
+            "baseStats": {"strength": 4, "endurance": 7, "agility": 5, "intelligence": 8, "charisma": 9},
+            "startingSkills": ["healing", "herbalism", "first_aid"]
+          }
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "id": "swordsmanship",
+        "name": "剑术",
+        "description": "使用剑的技能",
+        "category": "combat",
+        "relatedStats": ["strength", "agility"]
+      },
+      {
+        "id": "shield_usage",
+        "name": "盾牌使用",
+        "description": "使用盾牌的技能",
+        "category": "combat",
+        "relatedStats": ["strength", "endurance"]
+      },
+      {
+        "id": "heavy_armor",
+        "name": "重型 armor",
+        "description": "穿戴重型 armor 的技能",
+        "category": "combat",
+        "relatedStats": ["strength", "endurance"]
+      },
+      {
+        "id": "arcane_magic",
+        "name": "奥术魔法",
+        "description": "使用奥术魔法的技能",
+        "category": "magic",
+        "relatedStats": ["intelligence"]
+      },
+      {
+        "id": "spell_casting",
+        "name": "法术 casting",
+        "description": "施法的技能",
+        "category": "magic",
+        "relatedStats": ["intelligence", "agility"]
+      },
+      {
+        "id": "magic_theory",
+        "name": "魔法理论",
+        "description": "魔法理论知识",
+        "category": "knowledge",
+        "relatedStats": ["intelligence"]
+      },
+      {
+        "id": "stealth",
+        "name": "潜行",
+        "description": "隐藏和潜行的技能",
+        "category": "stealth",
+        "relatedStats": ["agility", "intelligence"]
+      },
+      {
+        "id": "lockpicking",
+        "name": "开锁",
+        "description": "打开锁的技能",
+        "category": "stealth",
+        "relatedStats": ["agility", "intelligence"]
+      },
+      {
+        "id": "dagger_fighting",
+        "name": "匕首战斗",
+        "description": "使用匕首的技能",
+        "category": "combat",
+        "relatedStats": ["agility", "strength"]
+      },
+      {
+        "id": "trade",
+        "name": "贸易",
+        "description": "贸易和商业技能",
+        "category": "social",
+        "relatedStats": ["charisma", "intelligence"]
+      },
+      {
+        "id": "negotiation",
+        "name": "谈判",
+        "description": "谈判和说服技能",
+        "category": "social",
+        "relatedStats": ["charisma", "intelligence"]
+      },
+      {
+        "id": "appraisal",
+        "name": "估价",
+        "description": "评估物品价值的技能",
+        "category": "knowledge",
+        "relatedStats": ["intelligence"]
+      },
+      {
+        "id": "blacksmithing",
+        "name": "铁匠技艺",
+        "description": "打造武器和防具的技能",
+        "category": "craftsmanship",
+        "relatedStats": ["strength", "intelligence"]
+      },
+      {
+        "id": "metalworking",
+        "name": "金属加工",
+        "description": "加工金属的技能",
+        "category": "craftsmanship",
+        "relatedStats": ["strength", "intelligence"]
+      },
+      {
+        "id": "weapon_repair",
+        "name": "武器修理",
+        "description": "修理武器的技能",
+        "category": "craftsmanship",
+        "relatedStats": ["intelligence", "agility"]
+      },
+      {
+        "id": "healing",
+        "name": "治疗",
+        "description": "治疗伤病的技能",
+        "category": "magic",
+        "relatedStats": ["intelligence", "charisma"]
+      },
+      {
+        "id": "herbalism",
+        "name": "草药学",
+        "description": "识别和使用草药的技能",
+        "category": "knowledge",
+        "relatedStats": ["intelligence"]
+      },
+      {
+        "id": "first_aid",
+        "name": "急救",
+        "description": "紧急治疗的技能",
+        "category": "knowledge",
+        "relatedStats": ["intelligence", "agility"]
+      }
+    ]
+  },
+  "worldDatabase": {
+    "eras": [
+      {
+        "id": "ancient",
+        "name": "古代",
+        "description": "远古时代，科技不发达，主要依靠人力和简单工具。",
+        "keyElements": ["农业社会", "奴隶制", "神话传说", "简单工艺", "部落制度"]
+      },
+      {
+        "id": "medieval",
+        "name": "中世纪",
+        "description": "封建社会时期，骑士制度盛行，宗教影响力大。",
+        "keyElements": ["封建制度", "骑士精神", "宗教统治", "城堡要塞", "手工业行会"]
+      },
+      {
+        "id": "modern",
+        "name": "现代",
+        "description": "工业革命后，科技迅速发展，社会发生巨大变化。",
+        "keyElements": ["工业社会", "民主制度", "科技革命", "城市化", "全球化"]
+      },
+      {
+        "id": "future",
+        "name": "未来",
+        "description": "科技高度发达，人类社会进入新的阶段。",
+        "keyElements": ["人工智能", "星际旅行", "基因工程", "虚拟世界", "后 scarcity 社会"]
+      }
+    ],
+    "cultures": [
+      {
+        "id": "eastern",
+        "name": "东方文化",
+        "description": "以中国、日本、韩国等为代表的东方文化。",
+        "values": ["集体主义", "尊重传统", "和谐相处", "家庭观念", "等级制度"]
+      },
+      {
+        "id": "western",
+        "name": "西方文化",
+        "description": "以欧洲、美国等为代表的西方文化。",
+        "values": ["个人主义", "自由平等", "民主法治", "创新精神", "竞争意识"]
+      },
+      {
+        "id": "african",
+        "name": "非洲文化",
+        "description": "非洲大陆的多元文化。",
+        "values": ["社区观念", "口头传统", "与自然和谐", "宗教信仰", "尊重长辈"]
+      }
+    ],
+    "geography": [
+      {
+        "id": "plains",
+        "name": "平原",
+        "description": "广阔平坦的土地，适合农业和畜牧业。",
+        "features": ["肥沃土壤", "河流湖泊", "广阔视野", "交通便利", "人口密集"]
+      },
+      {
+        "id": "mountains",
+        "name": "山脉",
+        "description": "高耸的山脉，地形险峻，资源丰富。",
+        "features": ["矿产资源", "壮丽景观", "气候多样", "交通不便", "人口稀少"]
+      },
+      {
+        "id": "forest",
+        "name": "森林",
+        "description": "茂密的森林，生物多样性丰富。",
+        "features": ["木材资源", "野生动植物", "气候湿润", "隐蔽性好", "容易迷路"]
+      },
+      {
+        "id": "desert",
+        "name": "沙漠",
+        "description": "干旱少雨的地区，生存条件恶劣。",
+        "features": ["极端气候", "矿产资源", "独特地貌", "水源稀缺", "人口稀少"]
+      }
+    ],
+    "politics": [
+      {
+        "id": "monarchy",
+        "name": "君主制",
+        "description": "由君主统治的政治制度。",
+        "subtypes": ["absolute_monarchy", "constitutional_monarchy"]
+      },
+      {
+        "id": "republic",
+        "name": "共和制",
+        "description": "由选举产生的代表统治的政治制度。",
+        "subtypes": ["presidential_republic", "parliamentary_republic"]
+      },
+      {
+        "id": "dictatorship",
+        "name": "独裁制",
+        "description": "由单一领导人或政党独裁统治的制度。",
+        "subtypes": ["military_dictatorship", "totalitarian_dictatorship"]
+      },
+      {
+        "id": "anarchy",
+        "name": "无政府状态",
+        "description": "没有中央政府或权威的状态。",
+        "subtypes": ["stateless_society", "chaotic_anarchy"]
+      }
+    ]
+  }
+}

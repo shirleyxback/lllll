@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+        }
+        h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        button.secondary {
+            background-color: #3498db;
+        }
+        button.secondary:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ecf0f1;
+            border-radius: 3px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .result.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .result.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .stat-item h3 {
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        .stat-item p {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .test-results {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .test-results.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .test-results.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>游戏数据库功能测试</h1>
+        
+        <div class="test-section">
+            <h2>1. 数据库加载测试</h2>
+            <button id="loadDbBtn">加载数据库</button>
+            <div id="loadResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. 数据库统计测试</h2>
+            <button id="showStatsBtn">显示统计信息</button>
+            <div id="statsResult"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. 随机生成测试</h2>
+            <button id="generateCharacterBtn">生成随机角色</button>
+            <button id="generateNPCBtn">生成随机NPC</button>
+            <button id="generateEventBtn">生成随机事件</button>
+            <button id="generateLocationBtn">生成随机地点</button>
+            <div id="generateResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. 数据验证测试</h2>
+            <button id="validateDbBtn">验证数据库</button>
+            <button id="validateCharacterBtn">验证生成的角色</button>
+            <div id="validateResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>5. 一致性检查测试</h2>
+            <button id="checkConsistencyBtn">检查世界观一致性</button>
+            <div id="consistencyResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>6. 数据操作测试</h2>
+            <button id="addSkillBtn">添加技能</button>
+            <button id="deleteSkillBtn">删除技能</button>
+            <button id="saveDbBtn">保存数据库</button>
+            <div id="operationResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>7. 导入导出测试</h2>
+            <button id="exportDbBtn">导出数据库</button>
+            <button id="importDbBtn">导入测试数据</button>
+            <div id="importExportResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>8. 完整功能测试</h2>
+            <button id="runAllTestsBtn">运行所有测试</button>
+            <div id="allTestsResult" class="test-results"></div>
+        </div>
+    </div>
+    
+    <!-- 引入数据库管理器 -->
+    <script src="game-database-manager.js"></script>
+    
+    <script>
+        // 全局变量
+        let generatedCharacter = null;
+        let testSkillId = null;
+        
+        // DOM元素
+        const loadResult = document.getElementById('loadResult');
+        const statsResult = document.getElementById('statsResult');
+        const generateResult = document.getElementById('generateResult');
+        const validateResult = document.getElementById('validateResult');
+        const consistencyResult = document.getElementById('consistencyResult');
+        const operationResult = document.getElementById('operationResult');
+        const importExportResult = document.getElementById('importExportResult');
+        const allTestsResult = document.getElementById('allTestsResult');
+        
+        // 工具函数
+        function formatResult(data, isError = false) {
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `result ${isError ? 'error' : 'success'}`;
+            resultDiv.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data);
+            return resultDiv;
+        }
+        
+        function clearResult(container) {
+            container.innerHTML = '';
+        }
+        
+        // 1. 加载数据库测试
+        document.getElementById('loadDbBtn').addEventListener('click', async () => {
+            clearResult(loadResult);
+            try {
+                const database = await dbManager.loadDatabase();
+                loadResult.appendChild(formatResult('数据库加载成功！'));
+            } catch (error) {
+                loadResult.appendChild(formatResult(`数据库加载失败: ${error.message}`, true));
+            }
+        });
+        
+        // 2. 显示统计信息测试
+        document.getElementById('showStatsBtn').addEventListener('click', () => {
+            clearResult(statsResult);
+            try {
+                const stats = dbManager.getDatabaseStats();
+                if (stats) {
+                    let html = '<div class="stats-grid">';
+                    html += `<div class="stat-item">
+                        <h3>角色姓名总数</h3>
+                        <p>${Object.values(stats.characterNames).reduce((sum, culture) => sum + culture.firstNames + culture.lastNames, 0)}</p>
+                    </div>`;
+                    html += `<div class="stat-item">
+                        <h3>特征总数</h3>
+                        <p>${Object.values(stats.traits).reduce((sum, count) => sum + count, 0)}</p>
+                    </div>`;
+                    html += `<div class="stat-item">
+                        <h3>背景故事模板</h3>
+                        <p>${stats.backgroundTemplates}</p>
+                    </div>`;
+                    html += `<div class="stat-item">
+                        <h3>职业总数</h3>
+                        <p>${stats.professions}</p>
+                    </div>`;
+                    html += `<div class="stat-item">
+                        <h3>技能总数</h3>
+                        <p>${stats.skills}</p>
+                    </div>`;
+                    html += `<div class="stat-item">
+                        <h3>世界观元素总数</h3>
+                        <p>${Object.values(stats.worldElements).reduce((sum, count) => sum + count, 0)}</p>
+                    </div>`;
+                    html += '</div>';
+                    statsResult.innerHTML = html;
+                } else {
+                    statsResult.appendChild(formatResult('无法获取统计信息，请先加载数据库', true));
+                }
+            } catch (error) {
+                statsResult.appendChild(formatResult(`获取统计信息失败: ${error.message}`, true));
+            }
+        });
+        
+        // 3. 随机生成测试
+        document.getElementById('generateCharacterBtn').addEventListener('click', () => {
+            clearResult(generateResult);
+            try {
+                generatedCharacter = dbManager.generateRandomCharacter('eastern');
+                generateResult.appendChild(formatResult(generatedCharacter));
+            } catch (error) {
+                generateResult.appendChild(formatResult(`生成角色失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('generateNPCBtn').addEventListener('click', () => {
+            clearResult(generateResult);
+            try {
+                const npc = dbManager.generateRandomNPC('western', 'merchant');
+                generateResult.appendChild(formatResult(npc));
+            } catch (error) {
+                generateResult.appendChild(formatResult(`生成NPC失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('generateEventBtn').addEventListener('click', () => {
+            clearResult(generateResult);
+            try {
+                const event = dbManager.generateRandomEvent();
+                generateResult.appendChild(formatResult(event));
+            } catch (error) {
+                generateResult.appendChild(formatResult(`生成事件失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('generateLocationBtn').addEventListener('click', () => {
+            clearResult(generateResult);
+            try {
+                const location = dbManager.generateRandomLocation('city');
+                generateResult.appendChild(formatResult(location));
+            } catch (error) {
+                generateResult.appendChild(formatResult(`生成地点失败: ${error.message}`, true));
+            }
+        });
+        
+        // 4. 数据验证测试
+        document.getElementById('validateDbBtn').addEventListener('click', () => {
+            clearResult(validateResult);
+            try {
+                const result = dbManager.validateDatabase();
+                validateResult.appendChild(formatResult('数据库验证通过！'));
+            } catch (error) {
+                validateResult.appendChild(formatResult(`数据库验证失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('validateCharacterBtn').addEventListener('click', () => {
+            clearResult(validateResult);
+            try {
+                if (!generatedCharacter) {
+                    generatedCharacter = dbManager.generateRandomCharacter();
+                }
+                const result = dbManager.validateGeneratedData(generatedCharacter, 'character');
+                if (result) {
+                    validateResult.appendChild(formatResult('角色数据验证通过！'));
+                } else {
+                    validateResult.appendChild(formatResult('角色数据验证失败！', true));
+                }
+            } catch (error) {
+                validateResult.appendChild(formatResult(`验证角色失败: ${error.message}`, true));
+            }
+        });
+        
+        // 5. 一致性检查测试
+        document.getElementById('checkConsistencyBtn').addEventListener('click', () => {
+            clearResult(consistencyResult);
+            try {
+                const result = dbManager.checkWorldConsistency();
+                if (result.consistent) {
+                    consistencyResult.appendChild(formatResult('世界观一致性检查通过！'));
+                } else {
+                    consistencyResult.appendChild(formatResult(`一致性检查失败: ${JSON.stringify(result.errors, null, 2)}`, true));
+                }
+            } catch (error) {
+                consistencyResult.appendChild(formatResult(`一致性检查失败: ${error.message}`, true));
+            }
+        });
+        
+        // 6. 数据操作测试
+        document.getElementById('addSkillBtn').addEventListener('click', () => {
+            clearResult(operationResult);
+            try {
+                const newSkill = {
+                    name: '测试技能',
+                    description: '这是一个测试技能',
+                    id: Date.now()
+                };
+                dbManager.addCustomEntry('skills', null, newSkill);
+                testSkillId = newSkill.id;
+                operationResult.appendChild(formatResult('技能添加成功！'));
+            } catch (error) {
+                operationResult.appendChild(formatResult(`添加技能失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('deleteSkillBtn').addEventListener('click', () => {
+            clearResult(operationResult);
+            try {
+                if (testSkillId) {
+                    const result = dbManager.deleteEntry('skills', null, testSkillId);
+                    if (result) {
+                        operationResult.appendChild(formatResult('技能删除成功！'));
+                        testSkillId = null;
+                    } else {
+                        operationResult.appendChild(formatResult('技能删除失败！', true));
+                    }
+                } else {
+                    operationResult.appendChild(formatResult('请先添加测试技能！', true));
+                }
+            } catch (error) {
+                operationResult.appendChild(formatResult(`删除技能失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('saveDbBtn').addEventListener('click', () => {
+            clearResult(operationResult);
+            try {
+                dbManager.saveDatabase();
+                operationResult.appendChild(formatResult('数据库保存成功！'));
+            } catch (error) {
+                operationResult.appendChild(formatResult(`保存数据库失败: ${error.message}`, true));
+            }
+        });
+        
+        // 7. 导入导出测试
+        document.getElementById('exportDbBtn').addEventListener('click', () => {
+            clearResult(importExportResult);
+            try {
+                const exportedData = dbManager.exportDatabase();
+                importExportResult.appendChild(formatResult('数据库导出成功！前500字符：\n' + exportedData.substring(0, 500) + '...'));
+            } catch (error) {
+                importExportResult.appendChild(formatResult(`导出数据库失败: ${error.message}`, true));
+            }
+        });
+        
+        document.getElementById('importDbBtn').addEventListener('click', () => {
+            clearResult(importExportResult);
+            try {
+                // 创建测试导入数据
+                const testData = {
+                    "characterNames": {
+                        "test": {
+                            "firstNames": ["Test1", "Test2"],
+                            "lastNames": ["TestLast1", "TestLast2"]
+                        }
+                    },
+                    "traits": {
+                        "test": [{
+                            "id": 999,
+                            "name": "测试特征",
+                            "description": "这是一个测试特征"
+                        }]
+                    },
+                    "backgroundTemplates": [],
+                    "professions": [],
+                    "skills": [],
+                    "worldElements": {
+                        "locations": [],
+                        "events": [],
+                        "items": []
+                    }
+                };
+                
+                const result = dbManager.mergeDatabase(testData);
+                if (result) {
+                    importExportResult.appendChild(formatResult('测试数据合并成功！'));
+                } else {
+                    importExportResult.appendChild(formatResult('测试数据合并失败！', true));
+                }
+            } catch (error) {
+                importExportResult.appendChild(formatResult(`导入测试数据失败: ${error.message}`, true));
+            }
+        });
+        
+        // 8. 完整功能测试
+        document.getElementById('runAllTestsBtn').addEventListener('click', async () => {
+            allTestsResult.innerHTML = '';
+            let passedTests = 0;
+            let totalTests = 0;
+            let testResults = [];
+            
+            // 测试1: 数据库加载
+            totalTests++;
+            try {
+                await dbManager.loadDatabase();
+                testResults.push('✓ 数据库加载成功');
+                passedTests++;
+            } catch (error) {
+                testResults.push(`✗ 数据库加载失败: ${error.message}`);
+            }
+            
+            // 测试2: 生成随机角色
+            totalTests++;
+            try {
+                const character = dbManager.generateRandomCharacter();
+                if (dbManager.validateGeneratedData(character, 'character')) {
+                    testResults.push('✓ 随机角色生成和验证成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 生成的角色验证失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 生成随机角色失败: ${error.message}`);
+            }
+            
+            // 测试3: 生成随机NPC
+            totalTests++;
+            try {
+                const npc = dbManager.generateRandomNPC();
+                if (dbManager.validateGeneratedData(npc, 'npc')) {
+                    testResults.push('✓ 随机NPC生成和验证成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 生成的NPC验证失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 生成随机NPC失败: ${error.message}`);
+            }
+            
+            // 测试4: 生成随机事件
+            totalTests++;
+            try {
+                const event = dbManager.generateRandomEvent();
+                if (dbManager.validateGeneratedData(event, 'event')) {
+                    testResults.push('✓ 随机事件生成和验证成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 生成的事件验证失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 生成随机事件失败: ${error.message}`);
+            }
+            
+            // 测试5: 生成随机地点
+            totalTests++;
+            try {
+                const location = dbManager.generateRandomLocation();
+                if (dbManager.validateGeneratedData(location, 'location')) {
+                    testResults.push('✓ 随机地点生成和验证成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 生成的地点验证失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 生成随机地点失败: ${error.message}`);
+            }
+            
+            // 测试6: 数据库验证
+            totalTests++;
+            try {
+                dbManager.validateDatabase();
+                testResults.push('✓ 数据库验证成功');
+                passedTests++;
+            } catch (error) {
+                testResults.push(`✗ 数据库验证失败: ${error.message}`);
+            }
+            
+            // 测试7: 一致性检查
+            totalTests++;
+            try {
+                const result = dbManager.checkWorldConsistency();
+                if (result.consistent) {
+                    testResults.push('✓ 世界观一致性检查成功');
+                    passedTests++;
+                } else {
+                    testResults.push(`✗ 世界观一致性检查失败: ${result.errors.join(', ')}`);
+                }
+            } catch (error) {
+                testResults.push(`✗ 一致性检查失败: ${error.message}`);
+            }
+            
+            // 测试8: 数据操作
+            totalTests++;
+            try {
+                const testSkill = {
+                    name: '测试技能',
+                    description: '这是一个测试技能',
+                    id: Date.now()
+                };
+                dbManager.addCustomEntry('skills', null, testSkill);
+                const deleteResult = dbManager.deleteEntry('skills', null, testSkill.id);
+                if (deleteResult) {
+                    testResults.push('✓ 数据添加和删除操作成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 数据删除操作失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 数据操作失败: ${error.message}`);
+            }
+            
+            // 测试9: 数据库导出
+            totalTests++;
+            try {
+                const exportedData = dbManager.exportDatabase();
+                if (exportedData && exportedData.length > 0) {
+                    testResults.push('✓ 数据库导出成功');
+                    passedTests++;
+                } else {
+                    testResults.push('✗ 数据库导出失败');
+                }
+            } catch (error) {
+                testResults.push(`✗ 数据库导出失败: ${error.message}`);
+            }
+            
+            // 显示测试结果
+            const isSuccess = passedTests === totalTests;
+            allTestsResult.className = `test-results ${isSuccess ? 'success' : 'error'}`;
+            allTestsResult.innerHTML = `
+                <h3>测试结果: ${passedTests}/${totalTests} 测试通过</h3>
+                <ul>
+                    ${testResults.map(result => `<li>${result}</li>`).join('')}
+                </ul>
+            `;
+        });
+        
+        // 页面加载时自动加载数据库
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await dbManager.loadDatabase();
+                loadResult.appendChild(formatResult('数据库已自动加载成功！'));
+            } catch (error) {
+                loadResult.appendChild(formatResult(`数据库自动加载失败: ${error.message}`, true));
+            }
+        });
+    </script>
+</body>
+</html>

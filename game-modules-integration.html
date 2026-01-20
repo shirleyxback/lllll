@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏模块系统集成示例</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a2e;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 游戏界面样式 */
+        .game-header {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-title {
+            font-size: 28px;
+            color: #0f3460;
+            margin-bottom: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 16px;
+            color: #a3a3a3;
+        }
+
+        /* 游戏内容区域 */
+        .game-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* 游戏侧边栏 */
+        .game-sidebar {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+
+        .sidebar-section h3 {
+            color: #0f3460;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .module-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .module-btn {
+            background-color: #0f3460;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .module-btn:hover {
+            background-color: #1a53ff;
+        }
+
+        /* 游戏主区域 */
+        .game-main {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .story-text {
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .story-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background-color: #0f3460;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background-color: #1a53ff;
+        }
+
+        /* 游戏状态面板 */
+        .game-status {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 14px;
+            color: #a3a3a3;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f3460;
+        }
+
+        /* 结果显示区域 */
+        .result-display {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin-top: 20px;
+        }
+
+        .result-title {
+            color: #0f3460;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            background-color: #0f1419;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .game-content {
+                grid-template-columns: 1fr;
+            }
+
+            .story-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <!-- 引入模块系统 -->
+    <link rel="stylesheet" href="game-modules.html">
+</head>
+<body>
+    <div class="container">
+        <!-- 游戏标题 -->
+        <header class="game-header">
+            <h1 class="game-title">人生画卷 - 游戏模块系统集成示例</h1>
+            <p class="game-subtitle">使用HTML增强模块系统提升游戏体验</p>
+        </header>
+
+        <!-- 游戏状态 -->
+        <div class="game-status">
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">角色</div>
+                    <div class="status-value">小明</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">年龄</div>
+                    <div class="status-value">18</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">健康</div>
+                    <div class="status-value">90</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">智力</div>
+                    <div class="status-value">85</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">财富</div>
+                    <div class="status-value">¥5000</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">声望</div>
+                    <div class="status-value">70</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏内容区域 -->
+        <div class="game-content">
+            <!-- 游戏侧边栏 -->
+            <aside class="game-sidebar">
+                <div class="sidebar-section">
+                    <h3>可用模块</h3>
+                    <div class="module-buttons">
+                        <button class="module-btn" onclick="openNoteModule()">传纸条</button>
+                        <button class="module-btn" onclick="openChatModule()">手机聊天</button>
+                        <button class="module-btn" onclick="openWaitingModule()">等待界面</button>
+                        <button class="module-btn" onclick="openDocumentModule()">游戏攻略</button>
+                        <button class="module-btn" onclick="openGameModule()">猜拳游戏</button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>游戏进度</h3>
+                    <div style="color: #a3a3a3; font-size: 14px;">
+                        <p>第1章：高中生活</p>
+                        <p>进度：35%</p>
+                        <p>已解锁事件：12/20</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 游戏主区域 -->
+            <main class="game-main">
+                <div class="story-text">
+                    <p>今天是开学第一天，你怀着激动的心情来到了新的高中。校园里人来人往，到处都是陌生的面孔。你找到了自己的教室，坐在了靠窗的位置。</p>
+                    <p>就在你环顾四周的时候，前排的同学突然转过身来，给了你一张纸条...</p>
+                </div>
+
+                <div class="story-actions">
+                    <button class="action-btn" onclick="continueStory()">继续剧情</button>
+                    <button class="action-btn" onclick="openNoteModule()">查看纸条</button>
+                    <button class="action-btn" onclick="openChatModule()">查看手机</button>
+                    <button class="action-btn" onclick="saveGame()">保存游戏</button>
+                </div>
+
+                <!-- 结果显示区域 -->
+                <div class="result-display">
+                    <h3 class="result-title">模块结果</h3>
+                    <div class="result-content" id="resultContent">
+                        模块结果将显示在这里...
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 模块系统容器 -->
+    <div id="moduleContainer" class="module-container"></div>
+    <div id="moduleContent" class="module-content"></div>
+    <div id="moduleList"></div>
+    <div id="extensionResult"></div>
+
+    <!-- 引入模块系统 -->
+    <script src="game-modules.html"></script>
+
+    <script>
+        // 游戏状态管理
+        let gameState = {
+            character: {
+                name: "小明",
+                age: 18,
+                health: 90,
+                intelligence: 85,
+                wealth: 5000,
+                reputation: 70
+            },
+            story: {
+                chapter: 1,
+                progress: 35,
+                unlockedEvents: 12,
+                totalEvents: 20
+            },
+            currentScene: "classroom",
+            inventory: []
+        };
+
+        // 游戏结果处理函数
+        function handleModuleResult(moduleId, result) {
+            console.log(`模块 ${moduleId} 返回结果:`, result);
+            
+            // 更新结果显示
+            const resultContent = document.getElementById('resultContent');
+            resultContent.innerHTML = `
+模块ID: ${moduleId}
+结果: ${JSON.stringify(result, null, 2)}
+时间: ${new Date().toLocaleString()}
+            `;
+            
+            // 根据模块结果更新游戏状态
+            if (moduleId === 'game') {
+                // 处理小游戏结果
+                if (result.won) {
+                    gameState.character.reputation += 5;
+                    gameState.character.wealth += 100;
+                    updateGameStatus();
+                } else {
+                    gameState.character.reputation -= 2;
+                    updateGameStatus();
+                }
+            } else if (moduleId === 'note') {
+                // 处理传纸条结果
+                if (result.read) {
+                    console.log("纸条已阅读，更新剧情...");
+                    continueStory();
+                }
+            }
+        }
+
+        // 更新游戏状态显示
+        function updateGameStatus() {
+            document.querySelectorAll('.status-value')[0].textContent = gameState.character.name;
+            document.querySelectorAll('.status-value')[1].textContent = gameState.character.age;
+            document.querySelectorAll('.status-value')[2].textContent = gameState.character.health;
+            document.querySelectorAll('.status-value')[3].textContent = gameState.character.intelligence;
+            document.querySelectorAll('.status-value')[4].textContent = `¥${gameState.character.wealth}`;
+            document.querySelectorAll('.status-value')[5].textContent = gameState.character.reputation;
+        }
+
+        // 继续剧情
+        function continueStory() {
+            console.log("继续剧情...");
+            // 这里可以添加剧情推进逻辑
+        }
+
+        // 保存游戏
+        function saveGame() {
+            localStorage.setItem('gameState', JSON.stringify(gameState));
+            console.log("游戏已保存");
+        }
+
+        // 打开传纸条模块
+        function openNoteModule() {
+            moduleManager.renderModule('note', {
+                sender: '前排同学',
+                content: '你好！我叫小红，很高兴认识你。放学后要不要一起去图书馆？',
+                time: '08:45'
+            });
+        }
+
+        // 打开聊天模块
+        function openChatModule() {
+            moduleManager.renderModule('chat');
+        }
+
+        // 打开等待界面模块
+        function openWaitingModule() {
+            moduleManager.renderModule('waiting', {
+                text: '正在加载游戏资源...'
+            });
+        }
+
+        // 打开文档查看器模块
+        function openDocumentModule() {
+            moduleManager.renderModule('document');
+        }
+
+        // 打开小游戏模块
+        function openGameModule() {
+            moduleManager.renderModule('game');
+        }
+
+        // 扩展模块系统，添加结果处理
+        const originalReturnResult = moduleManager.returnResult;
+        moduleManager.returnResult = function(result) {
+            // 调用原始方法
+            originalReturnResult.call(this, result);
+            
+            // 处理模块结果
+            handleModuleResult(this.activeModule, result);
+        };
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('游戏模块系统集成示例加载完成');
+            console.log('可用模块:', Object.keys(moduleManager.modules));
+        });
+    </script>
+</body>
+</html>

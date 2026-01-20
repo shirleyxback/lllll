@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏记忆和存档系统测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button.secondary {
+            background-color: #2ecc71;
+        }
+
+        button.secondary:hover {
+            background-color: #27ae60;
+        }
+
+        button.danger {
+            background-color: #e74c3c;
+        }
+
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .result {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result.success {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+
+        .result.error {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h3 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background-color: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64b5f6;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1976d2;
+        }
+
+        .timeline {
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            background-color: #f0f4f8;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #3498db;
+        }
+
+        .timeline-item .timestamp {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .timeline-item .content {
+            font-size: 14px;
+        }
+
+        .backup-section {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .backup-section button {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>游戏记忆和存档系统测试</h1>
+
+        <!-- 系统状态 -->
+        <div class="section">
+            <h2>系统状态</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">短期记忆</div>
+                    <div class="stat-value" id="shortTermCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">长期记忆</div>
+                    <div class="stat-value" id="longTermCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">存档数量</div>
+                    <div class="stat-value" id="saveCount">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">系统版本</div>
+                    <div class="stat-value">1.0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 记忆管理测试 -->
+        <div class="section">
+            <h2>1. 记忆管理测试</h2>
+            
+            <div class="grid">
+                <div>
+                    <h3>添加记忆</h3>
+                    <div class="form-group">
+                        <label for="memoryType">记忆类型</label>
+                        <select id="memoryType">
+                            <option value="dialogue">对话</option>
+                            <option value="event">事件</option>
+                            <option value="action">行动</option>
+                            <option value="thought">思考</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="memoryContent">记忆内容</label>
+                        <textarea id="memoryContent" placeholder="输入记忆内容..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="memoryImportance">重要性 (0-1)</label>
+                        <input type="number" id="memoryImportance" min="0" max="1" step="0.1" value="0.5">
+                    </div>
+                    <button onclick="addMemory()">添加记忆</button>
+                </div>
+
+                <div>
+                    <h3>搜索记忆</h3>
+                    <div class="form-group">
+                        <label for="searchQuery">搜索关键词</label>
+                        <input type="text" id="searchQuery" placeholder="输入关键词...">
+                    </div>
+                    <button onclick="searchMemories()">搜索</button>
+                </div>
+            </div>
+
+            <div class="result" id="memoryResult">记忆结果将显示在这里...</div>
+
+            <div class="control-panel">
+                <button onclick="showShortTermMemory()">显示短期记忆</button>
+                <button onclick="showLongTermMemory()">显示长期记忆</button>
+                <button onclick="generateMemorySummary()">生成记忆摘要</button>
+                <button class="secondary" onclick="clearShortTermMemory()">清理短期记忆</button>
+            </div>
+        </div>
+
+        <!-- 存档系统测试 -->
+        <div class="section">
+            <h2>2. 存档系统测试</h2>
+            
+            <div class="grid">
+                <div>
+                    <h3>手动存档</h3>
+                    <div class="form-group">
+                        <label for="saveDescription">存档描述</label>
+                        <input type="text" id="saveDescription" placeholder="输入存档描述...">
+                    </div>
+                    <button onclick="manualSave()">手动存档</button>
+                    <button class="secondary" onclick="checkpointSave()">检查点存档</button>
+                </div>
+
+                <div>
+                    <h3>加载存档</h3>
+                    <div class="form-group">
+                        <label for="saveSlot">存档槽</label>
+                        <select id="saveSlot"></select>
+                    </div>
+                    <button onclick="loadSave()">加载存档</button>
+                    <button class="danger" onclick="deleteSave()">删除存档</button>
+                </div>
+            </div>
+
+            <div class="result" id="saveResult">存档结果将显示在这里...</div>
+
+            <div class="control-panel">
+                <button onclick="showSaveList()">显示存档列表</button>
+                <button onclick="showTimeline()">显示时间线</button>
+                <button onclick="evaluateRewind()">评估回档影响</button>
+                <button class="secondary" onclick="rewindToSave()">回档</button>
+            </div>
+        </div>
+
+        <!-- 时间线视图 -->
+        <div class="section">
+            <h2>3. 时间线视图</h2>
+            <div id="timelineContainer" class="timeline">
+                时间线将显示在这里...
+            </div>
+        </div>
+
+        <!-- 数据同步测试 -->
+        <div class="section">
+            <h2>4. 数据同步测试</h2>
+            
+            <div class="backup-section">
+                <div>
+                    <h3>数据备份</h3>
+                    <button onclick="exportAllData()">导出所有数据</button>
+                    <button onclick="importData()">导入数据</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </div>
+                
+                <div>
+                    <h3>数据维护</h3>
+                    <button onclick="showBackupReminder()">显示备份提醒</button>
+                    <button onclick="repairCorruptedData()">修复损坏数据</button>
+                </div>
+            </div>
+
+            <div class="result" id="syncResult">同步结果将显示在这里...</div>
+        </div>
+
+        <!-- 性能优化测试 -->
+        <div class="section">
+            <h2>5. 性能优化测试</h2>
+            
+            <div class="control-panel">
+                <button onclick="cleanupMemory()">清理内存</button>
+                <button onclick="monitorMemory()">监控内存使用</button>
+                <button onclick="preloadData()">预加载关键数据</button>
+                <button class="secondary" onclick="testLargeDataProcessing()">测试大数据处理</button>
+            </div>
+
+            <div class="result" id="performanceResult">性能测试结果将显示在这里...</div>
+        </div>
+    </div>
+
+    <!-- 引入记忆和存档系统 -->
+    <script src="game-memory-save-system.js"></script>
+
+    <script>
+        // 游戏状态示例
+        const gameState = {
+            character: {
+                name: "测试角色",
+                level: 1,
+                health: 100,
+                intelligence: 80
+            },
+            chapter: 1,
+            playTime: 0,
+            currentLocation: "测试场景",
+            decisions: [],
+            inventory: []
+        };
+
+        // 初始化游戏系统
+        initGameSystems(gameState);
+
+        // 更新系统状态
+        function updateSystemStatus() {
+            document.getElementById('shortTermCount').textContent = memoryManager.shortTermMemory.length;
+            document.getElementById('longTermCount').textContent = memoryManager.longTermMemory.length;
+            document.getElementById('saveCount').textContent = Object.keys(saveManager.getSaveList()).length;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSystemStatus();
+            updateSaveSlotList();
+        });
+
+        // 更新存档槽列表
+        function updateSaveSlotList() {
+            const saveList = saveManager.getSaveList();
+            const saveSlot = document.getElementById('saveSlot');
+            saveSlot.innerHTML = '';
+            
+            for (const [slot, data] of Object.entries(saveList)) {
+                const option = document.createElement('option');
+                option.value = slot;
+                option.textContent = `${slot} - ${new Date(data.timestamp).toLocaleString()}`;
+                saveSlot.appendChild(option);
+            }
+        }
+
+        // 记忆管理功能
+        function addMemory() {
+            const type = document.getElementById('memoryType').value;
+            const content = document.getElementById('memoryContent').value;
+            const importance = parseFloat(document.getElementById('memoryImportance').value);
+
+            if (!content) {
+                document.getElementById('memoryResult').innerHTML = '请输入记忆内容！';
+                return;
+            }
+
+            const memoryId = memoryManager.addMemory(type, content, { importance: importance });
+            document.getElementById('memoryResult').innerHTML = `记忆已添加，ID: ${memoryId}`;
+            document.getElementById('memoryResult').className = 'result success';
+            
+            // 清空表单
+            document.getElementById('memoryContent').value = '';
+            updateSystemStatus();
+        }
+
+        function searchMemories() {
+            const query = document.getElementById('searchQuery').value;
+            const results = memoryManager.searchMemories(query);
+            document.getElementById('memoryResult').innerHTML = JSON.stringify(results, null, 2);
+        }
+
+        function showShortTermMemory() {
+            const memories = memoryManager.getShortTermMemory();
+            document.getElementById('memoryResult').innerHTML = JSON.stringify(memories, null, 2);
+        }
+
+        function showLongTermMemory() {
+            const memories = memoryManager.longTermMemory;
+            document.getElementById('memoryResult').innerHTML = JSON.stringify(memories, null, 2);
+        }
+
+        function generateMemorySummary() {
+            const summary = memoryManager.getLongTermMemorySummary();
+            document.getElementById('memoryResult').innerHTML = JSON.stringify(summary, null, 2);
+        }
+
+        function clearShortTermMemory() {
+            memoryManager.clearShortTermMemory();
+            document.getElementById('memoryResult').innerHTML = '短期记忆已清理';
+            document.getElementById('memoryResult').className = 'result success';
+            updateSystemStatus();
+        }
+
+        // 存档系统功能
+        function manualSave() {
+            const description = document.getElementById('saveDescription').value;
+            const result = saveManager.manualSave({ description: description });
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = `存档成功，槽位: ${result.slot}`;
+                document.getElementById('saveResult').className = 'result success';
+                updateSaveSlotList();
+            } else {
+                document.getElementById('saveResult').innerHTML = `存档失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+            updateSystemStatus();
+        }
+
+        function checkpointSave() {
+            const result = saveManager.checkpointSave({ isCheckpoint: true });
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = `检查点存档成功，槽位: ${result.slot}`;
+                document.getElementById('saveResult').className = 'result success';
+                updateSaveSlotList();
+            } else {
+                document.getElementById('saveResult').innerHTML = `检查点存档失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+            updateSystemStatus();
+        }
+
+        function loadSave() {
+            const slot = document.getElementById('saveSlot').value;
+            const result = saveManager.loadGame(slot);
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = `加载成功`;
+                document.getElementById('saveResult').className = 'result success';
+            } else {
+                document.getElementById('saveResult').innerHTML = `加载失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+        }
+
+        function deleteSave() {
+            const slot = document.getElementById('saveSlot').value;
+            const result = saveManager.deleteSave(slot);
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = '存档已删除';
+                document.getElementById('saveResult').className = 'result success';
+                updateSaveSlotList();
+            } else {
+                document.getElementById('saveResult').innerHTML = `删除失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+            updateSystemStatus();
+        }
+
+        function showSaveList() {
+            const saveList = saveManager.getSaveList();
+            document.getElementById('saveResult').innerHTML = JSON.stringify(saveList, null, 2);
+        }
+
+        function showTimeline() {
+            const timeline = saveManager.getTimeline();
+            document.getElementById('saveResult').innerHTML = JSON.stringify(timeline, null, 2);
+            renderTimeline(timeline);
+        }
+
+        function evaluateRewind() {
+            const slot = document.getElementById('saveSlot').value;
+            const result = saveManager.evaluateRewindImpact(slot);
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = JSON.stringify(result.impact, null, 2);
+            } else {
+                document.getElementById('saveResult').innerHTML = `评估失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+        }
+
+        function rewindToSave() {
+            const slot = document.getElementById('saveSlot').value;
+            const result = saveManager.rewindTo(slot);
+            
+            if (result.success) {
+                document.getElementById('saveResult').innerHTML = '回档成功';
+                document.getElementById('saveResult').className = 'result success';
+            } else {
+                document.getElementById('saveResult').innerHTML = `回档失败: ${result.error}`;
+                document.getElementById('saveResult').className = 'result error';
+            }
+        }
+
+        // 渲染时间线
+        function renderTimeline(timeline) {
+            const container = document.getElementById('timelineContainer');
+            
+            if (timeline.length === 0) {
+                container.innerHTML = '暂无时间线数据';
+                return;
+            }
+
+            let html = '';
+            for (const item of timeline) {
+                html += `
+                    <div class="timeline-item">
+                        <div class="timestamp">${new Date(item.timestamp).toLocaleString()}</div>
+                        <div class="content">
+                            <strong>${item.type}</strong>: ${item.metadata.description || '无描述'}
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        // 数据同步功能
+        function exportAllData() {
+            const result = dataSync.exportAllData();
+            if (result.success) {
+                document.getElementById('syncResult').innerHTML = '数据导出成功';
+                document.getElementById('syncResult').className = 'result success';
+            } else {
+                document.getElementById('syncResult').innerHTML = `导出失败: ${result.error}`;
+                document.getElementById('syncResult').className = 'result error';
+            }
+        }
+
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        document.getElementById('importFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                dataSync.importData(file).then(result => {
+                    if (result.success) {
+                        document.getElementById('syncResult').innerHTML = '数据导入成功';
+                        document.getElementById('syncResult').className = 'result success';
+                    } else {
+                        document.getElementById('syncResult').innerHTML = `导入失败: ${result.error}`;
+                        document.getElementById('syncResult').className = 'result error';
+                    }
+                });
+            }
+        });
+
+        function showBackupReminder() {
+            dataSync.showBackupReminder();
+        }
+
+        function repairCorruptedData() {
+            const result = dataSync.repairCorruptedData();
+            if (result.success) {
+                document.getElementById('syncResult').innerHTML = '数据修复成功';
+                document.getElementById('syncResult').className = 'result success';
+            } else {
+                document.getElementById('syncResult').innerHTML = `修复失败: ${result.error}`;
+                document.getElementById('syncResult').className = 'result error';
+            }
+        }
+
+        // 性能优化功能
+        function cleanupMemory() {
+            performanceOptimizer.cleanupMemory();
+            document.getElementById('performanceResult').innerHTML = '内存清理完成';
+            document.getElementById('performanceResult').className = 'result success';
+        }
+
+        function monitorMemory() {
+            let memoryInfo = '内存监控信息:\n';
+            if (performance && performance.memory) {
+                const memory = performance.memory;
+                memoryInfo += `已用内存: ${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)} MB\n`;
+                memoryInfo += `总内存: ${(memory.totalJSHeapSize / 1024 / 1024).toFixed(2)} MB\n`;
+                memoryInfo += `最大内存: ${(memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2)} MB`;
+            } else {
+                memoryInfo += '浏览器不支持内存监控';
+            }
+            document.getElementById('performanceResult').innerHTML = memoryInfo;
+        }
+
+        function preloadData() {
+            performanceOptimizer.preloadCriticalData();
+            document.getElementById('performanceResult').innerHTML = '关键数据预加载完成';
+            document.getElementById('performanceResult').className = 'result success';
+        }
+
+        function testLargeDataProcessing() {
+            // 创建大量测试数据
+            const largeData = [];
+            for (let i = 0; i < 10000; i++) {
+                largeData.push({
+                    id: i,
+                    data: `测试数据 ${i}`,
+                    timestamp: Date.now()
+                });
+            }
+
+            performanceOptimizer.optimizeLargeDataProcessing(largeData).then(results => {
+                document.getElementById('performanceResult').innerHTML = `大数据处理完成，处理了 ${results.length} 条数据`;
+                document.getElementById('performanceResult').className = 'result success';
+            });
+        }
+    </script>
+</body>
+</html>

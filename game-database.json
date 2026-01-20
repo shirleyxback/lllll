@@ -1,0 +1,280 @@
+{
+  "characterNames": {
+    "western": {
+      "firstNames": ["John", "Emma", "Michael", "Olivia", "William", "Ava", "James", "Isabella", "Alexander", "Sophia"],
+      "lastNames": ["Smith", "Johnson", "Williams", "Jones", "Brown", "Davis", "Miller", "Wilson", "Moore", "Taylor"]
+    },
+    "eastern": {
+      "firstNames": ["张伟", "李娜", "王强", "刘芳", "陈杰", "杨颖", "赵磊", "黄静", "吴浩", "周婷"],
+      "lastNames": ["张", "王", "李", "刘", "陈", "杨", "赵", "黄", "吴", "周"]
+    },
+    "fantasy": {
+      "firstNames": ["Aeliana", "Thorin", "Elowen", "Kael", "Seraphina", "Roran", "Lirael", "Draven", "Mirela", "Gareth"],
+      "lastNames": ["Stormrider", "Ironvein", "Moonshadow", "Fireheart", "Silverleaf", "Stonebreaker", "Starweaver", "Darkwood", "Lightbringer", "Earthshaper"]
+    }
+  },
+  "traits": {
+    "appearance": [
+      { "id": 1, "name": "高大", "description": "身材高大，引人注目" },
+      { "id": 2, "name": "矮小", "description": "身材矮小，灵活敏捷" },
+      { "id": 3, "name": "健壮", "description": "肌肉发达，体魄强壮" },
+      { "id": 4, "name": "瘦弱", "description": "身材瘦弱，需要加强锻炼" },
+      { "id": 5, "name": "英俊", "description": "相貌英俊，魅力十足" },
+      { "id": 6, "name": "丑陋", "description": "相貌丑陋，容易被人忽视" },
+      { "id": 7, "name": "金发", "description": "金黄色的头发，阳光灿烂" },
+      { "id": 8, "name": "黑发", "description": "黑色的头发，神秘深邃" },
+      { "id": 9, "name": "蓝眼", "description": "蓝色的眼睛，像天空一样清澈" },
+      { "id": 10, "name": "棕眼", "description": "棕色的眼睛，温暖亲切" }
+    ],
+    "personality": [
+      { "id": 1, "name": "乐观", "description": "总是看到事物好的一面" },
+      { "id": 2, "name": "悲观", "description": "总是担心最坏的情况发生" },
+      { "id": 3, "name": "勇敢", "description": "面对困难和危险毫不退缩" },
+      { "id": 4, "name": "怯懦", "description": "容易害怕，避免冒险" },
+      { "id": 5, "name": "善良", "description": "关心他人，乐于助人" },
+      { "id": 6, "name": "自私", "description": "只关心自己的利益" },
+      { "id": 7, "name": "聪明", "description": "学习能力强，思维敏捷" },
+      { "id": 8, "name": "愚钝", "description": "理解能力较差，反应迟钝" },
+      { "id": 9, "name": "外向", "description": "喜欢与人交往，开朗活泼" },
+      { "id": 10, "name": "内向", "description": "喜欢独处，沉默寡言" }
+    ],
+    "talents": [
+      { "id": 1, "name": "音乐天赋", "description": "在音乐方面有特殊的才能" },
+      { "id": 2, "name": "绘画天赋", "description": "在绘画方面有特殊的才能" },
+      { "id": 3, "name": "运动天赋", "description": "在运动方面有特殊的才能" },
+      { "id": 4, "name": "文学天赋", "description": "在文学方面有特殊的才能" },
+      { "id": 5, "name": "数学天赋", "description": "在数学方面有特殊的才能" },
+      { "id": 6, "name": "机械天赋", "description": "在机械方面有特殊的才能" },
+      { "id": 7, "name": "领导才能", "description": "擅长领导和组织他人" },
+      { "id": 8, "name": "沟通能力", "description": "擅长与人沟通和交流" },
+      { "id": 9, "name": "观察能力", "description": "观察力敏锐，善于发现细节" },
+      { "id": 10, "name": "创造力", "description": "富有创造力，善于创新" }
+    ]
+  },
+  "backgroundTemplates": [
+    {
+      "id": 1,
+      "name": "普通家庭",
+      "description": "你出生在一个普通的家庭，父母都是上班族。你的童年虽然不富裕，但充满了温暖和爱。",
+      "variables": ["familyOccupation", "childhoodMemory"]
+    },
+    {
+      "id": 2,
+      "name": "富裕家庭",
+      "description": "你出生在一个富裕的家庭，从小就过着衣食无忧的生活。你的父母对你寄予厚望，希望你能继承家族事业。",
+      "variables": ["familyBusiness", "pressureLevel"]
+    },
+    {
+      "id": 3,
+      "name": "贫困家庭",
+      "description": "你出生在一个贫困的家庭，从小就经历了生活的艰辛。但这也让你变得更加坚强和独立。",
+      "variables": ["hardshipExperience", "motivation"]
+    },
+    {
+      "id": 4,
+      "name": "单亲家庭",
+      "description": "你出生在一个单亲家庭，由父亲或母亲独自抚养长大。你学会了过早地承担责任。",
+      "variables": ["parentRole", "familyBond"]
+    },
+    {
+      "id": 5,
+      "name": "大家庭",
+      "description": "你出生在一个大家庭，有很多兄弟姐妹和亲戚。你的童年充满了热闹和欢乐。",
+      "variables": ["siblingCount", "favoriteRelative"]
+    }
+  ],
+  "professions": [
+    {
+      "id": 1,
+      "name": "医生",
+      "description": "救死扶伤的白衣天使",
+      "requiredSkills": ["医学知识", "急救能力", "沟通能力"],
+      "salaryRange": { "min": 5000, "max": 20000 }
+    },
+    {
+      "id": 2,
+      "name": "教师",
+      "description": "传道授业解惑的园丁",
+      "requiredSkills": ["专业知识", "教学能力", "耐心"],
+      "salaryRange": { "min": 3000, "max": 10000 }
+    },
+    {
+      "id": 3,
+      "name": "工程师",
+      "description": "设计和建造各种工程的技术人员",
+      "requiredSkills": ["专业知识", "逻辑思维", "解决问题能力"],
+      "salaryRange": { "min": 4000, "max": 15000 }
+    },
+    {
+      "id": 4,
+      "name": "程序员",
+      "description": "编写和维护计算机程序的专业人员",
+      "requiredSkills": ["编程能力", "逻辑思维", "学习能力"],
+      "salaryRange": { "min": 5000, "max": 25000 }
+    },
+    {
+      "id": 5,
+      "name": "商人",
+      "description": "从事商业活动的人",
+      "requiredSkills": ["商业头脑", "谈判能力", "风险意识"],
+      "salaryRange": { "min": 3000, "max": 50000 }
+    },
+    {
+      "id": 6,
+      "name": "艺术家",
+      "description": "从事艺术创作的人",
+      "requiredSkills": ["创造力", "专业技能", "审美能力"],
+      "salaryRange": { "min": 2000, "max": 30000 }
+    },
+    {
+      "id": 7,
+      "name": "警察",
+      "description": "维护社会治安的执法人员",
+      "requiredSkills": ["身体素质", "法律知识", "判断力"],
+      "salaryRange": { "min": 3500, "max": 12000 }
+    },
+    {
+      "id": 8,
+      "name": "农民",
+      "description": "从事农业生产的人",
+      "requiredSkills": ["农业知识", "体力", "耐心"],
+      "salaryRange": { "min": 1500, "max": 8000 }
+    }
+  ],
+  "skills": [
+    { "id": 1, "name": "医学知识", "description": "关于医学的专业知识" },
+    { "id": 2, "name": "急救能力", "description": "在紧急情况下进行急救的能力" },
+    { "id": 3, "name": "沟通能力", "description": "与人沟通和交流的能力" },
+    { "id": 4, "name": "专业知识", "description": "某个领域的专业知识" },
+    { "id": 5, "name": "教学能力", "description": "教授他人知识的能力" },
+    { "id": 6, "name": "耐心", "description": "在困难情况下保持耐心的能力" },
+    { "id": 7, "name": "逻辑思维", "description": "进行逻辑思考和分析的能力" },
+    { "id": 8, "name": "解决问题能力", "description": "解决各种问题的能力" },
+    { "id": 9, "name": "编程能力", "description": "编写计算机程序的能力" },
+    { "id": 10, "name": "学习能力", "description": "快速学习新知识的能力" },
+    { "id": 11, "name": "商业头脑", "description": "从事商业活动的思维能力" },
+    { "id": 12, "name": "谈判能力", "description": "与他人进行谈判的能力" },
+    { "id": 13, "name": "风险意识", "description": "识别和管理风险的能力" },
+    { "id": 14, "name": "创造力", "description": "产生新想法和创意的能力" },
+    { "id": 15, "name": "专业技能", "description": "某个艺术领域的专业技能" },
+    { "id": 16, "name": "审美能力", "description": "对美的欣赏和判断能力" },
+    { "id": 17, "name": "身体素质", "description": "身体的健康和强壮程度" },
+    { "id": 18, "name": "法律知识", "description": "关于法律的专业知识" },
+    { "id": 19, "name": "判断力", "description": "对事物进行判断和决策的能力" },
+    { "id": 20, "name": "农业知识", "description": "关于农业生产的知识" },
+    { "id": 21, "name": "体力", "description": "身体的力量和耐力" }
+  ],
+  "worldElements": {
+    "locations": [
+      {
+        "id": 1,
+        "name": "繁华都市",
+        "description": "一个充满活力和机会的现代化都市",
+        "type": "city",
+        "features": ["高楼大厦", "车水马龙", "各种设施齐全"]
+      },
+      {
+        "id": 2,
+        "name": "宁静小镇",
+        "description": "一个安静祥和的小镇，人们过着悠闲的生活",
+        "type": "town",
+        "features": ["古朴建筑", "友好邻里", "自然环境优美"]
+      },
+      {
+        "id": 3,
+        "name": "乡村村落",
+        "description": "一个远离城市喧嚣的乡村，人们以农业为生",
+        "type": "village",
+        "features": ["田园风光", "简单生活", "浓厚的乡土气息"]
+      },
+      {
+        "id": 4,
+        "name": "山区胜地",
+        "description": "一个位于山区的旅游胜地，风景秀丽",
+        "type": "mountain",
+        "features": ["壮丽山景", "清新空气", "户外活动丰富"]
+      },
+      {
+        "id": 5,
+        "name": "海滨城市",
+        "description": "一个位于海边的城市，拥有美丽的海滩和港口",
+        "type": "coastal",
+        "features": ["碧海蓝天", "海鲜美食", "水上活动多样"]
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "name": "偶遇旧友",
+        "description": "你在街头偶遇了多年未见的老朋友，你们聊起了过去的美好时光。",
+        "type": "social",
+        "impact": { "relationship": 10, "mood": 5 }
+      },
+      {
+        "id": 2,
+        "name": "工作机会",
+        "description": "你收到了一份更好的工作邀请，这可能会改变你的职业生涯。",
+        "type": "career",
+        "impact": { "career": 15, "income": 10 }
+      },
+      {
+        "id": 3,
+        "name": "突发疾病",
+        "description": "你突然生病了，需要休息一段时间才能恢复。",
+        "type": "health",
+        "impact": { "health": -15, "mood": -5 }
+      },
+      {
+        "id": 4,
+        "name": "意外之财",
+        "description": "你意外获得了一笔财富，这让你的生活变得更加宽裕。",
+        "type": "financial",
+        "impact": { "wealth": 20, "mood": 10 }
+      },
+      {
+        "id": 5,
+        "name": "自然灾害",
+        "description": "你所在的地区发生了自然灾害，给你的生活带来了一些困难。",
+        "type": "environmental",
+        "impact": { "health": -5, "wealth": -10, "mood": -10 }
+      }
+    ],
+    "items": [
+      {
+        "id": 1,
+        "name": "智能手机",
+        "description": "一部功能强大的智能手机，可以用来通讯、娱乐和工作。",
+        "type": "electronics",
+        "value": 5000
+      },
+      {
+        "id": 2,
+        "name": "笔记本电脑",
+        "description": "一台轻便的笔记本电脑，适合工作和学习。",
+        "type": "electronics",
+        "value": 8000
+      },
+      {
+        "id": 3,
+        "name": "书籍",
+        "description": "一本有趣的书籍，可以增长知识和陶冶情操。",
+        "type": "reading",
+        "value": 50
+      },
+      {
+        "id": 4,
+        "name": "健身卡",
+        "description": "一张健身卡，可以在健身房进行各种锻炼。",
+        "type": "health",
+        "value": 2000
+      },
+      {
+        "id": 5,
+        "name": "高级西装",
+        "description": "一套高档的西装，适合正式场合穿着。",
+        "type": "clothing",
+        "value": 3000
+      }
+    ]
+  }
+}

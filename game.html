@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字模拟人生</title>
+    <link rel="stylesheet" href="游戏.css">
+    <link rel="stylesheet" href="game-ui-optimization.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 顶部状态栏 */
+        #status-bar {
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        /* 选项卡导航栏 */
+        #tab-nav {
+            background-color: #34495e;
+            display: flex;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px;
+            text-align: center;
+            color: #ecf0f1;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            background-color: #2980b9;
+            border-bottom-color: #e74c3c;
+        }
+        
+        .tab:hover {
+            background-color: #2c3e50;
+        }
+        
+        /* 主内容区域 */
+        #main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        #story-content {
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        /* 底部操作区域 */
+        #action-area {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-top: 1px solid #ddd;
+        }
+        
+        #action-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        #submit-btn {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        #submit-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .tab {
+                min-width: 100px;
+                padding: 12px 8px;
+                font-size: 14px;
+            }
+            
+            #status-bar {
+                flex-direction: column;
+                gap: 5px;
+                text-align: center;
+            }
+            
+            #action-form {
+                flex-direction: column;
+            }
+        }
+        
+        /* 世界页面样式 */
+        .world-page-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr 300px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        /* 左侧面板样式 */
+        .world-left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* 地图控制区域 */
+        .map-controls {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .map-layer-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .layer-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .layer-btn.active {
+            background-color: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+        
+        .map-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 地图容器 */
+        .map-container {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        #world-map {
+            width: 100%;
+            height: auto;
+        }
+        
+        /* 地图标记 */
+        .map-marker {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .marker-city {
+            background-color: rgba(255, 107, 107, 0.8);
+            color: #fff;
+        }
+        
+        /* 探索度信息 */
+        .exploration-info {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .exploration-bar-container {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .exploration-bar {
+            height: 100%;
+            background-color: #2ecc71;
+            transition: width 0.3s;
+        }
+        
+        .exploration-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 中间面板样式 */
+        .world-middle-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* 地点分类导航 */
+        .location-category-nav {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .category-btn {
+            flex: 0 0 auto;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .category-btn.active {
+            background-color: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+        
+        /* 地点列表 */
+        .location-list {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .location-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .location-item:last-child {
+            border-bottom: none;
+        }
+        
+        .location-item:hover {
+            background-color: #e8f4f8;
+        }
+        
+        .location-item.selected {
+            background-color: #d5e8f7;
+        }
+        
+        .location-item h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .location-category {
+            font-size: 12px;
+            color: #666;
+            background-color: #ddd;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .location-exploration {
+            font-size: 12px;
+            color: #2ecc71;
+        }
+        
+        /* 地点详情 */
+        .location-detail {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .location-detail h3 {
+            margin-top: 0;
+        }
+        
+        .location-detail-content {
+            margin-bottom: 15px;
+        }
+        
+        .location-detail-category {
+            font-size: 14px;
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .location-detail-description {
+            margin: 10px 0;
+        }
+        
+        .location-detail-npcs, .location-detail-events {
+            margin: 15px 0;
+        }
+        
+        .location-detail-npcs h5, .location-detail-events h5 {
+            margin: 5px 0;
+        }
+        
+        .location-detail-npcs ul, .location-detail-events ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .location-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 右侧面板样式 */
+        .world-right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* 世界书选项卡 */
+        .worldbook-tabs {
+            display: flex;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .worldbook-tabs .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .worldbook-tabs .tab-btn.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        /* 世界书内容 */
+        .worldbook-content {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 400px;
+        }
+        
+        .worldbook-tab-content {
+            display: none;
+        }
+        
+        .worldbook-tab-content.active {
+            display: block;
+        }
+        
+        /* 百科内容 */
+        .encyclopedia-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .encyclopedia-category h4 {
+            margin: 0 0 10px 0;
+        }
+        
+        .encyclopedia-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .encyclopedia-item {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #ddd;
+        }
+        
+        .encyclopedia-item:hover {
+            background-color: #e8f4f8;
+            border-color: #3498db;
+        }
+        
+        /* 时间线内容 */
+        .timeline-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 8px;
+            border-left: 3px solid #3498db;
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            min-width: 120px;
+            color: #3498db;
+        }
+        
+        /* 规则内容 */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .rule-item {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .rule-item h4 {
+            margin-top: 0;
+        }
+        
+        /* 日历内容 */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-header h3 {
+            margin: 0;
+        }
+        
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 10px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calendar-day:hover {
+            background-color: #e8f4f8;
+        }
+        
+        .calendar-day.today {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        .calendar-day.important-date {
+            background-color: #f39c12;
+            color: #fff;
+        }
+        
+        /* 天气和季节信息 */
+        .weather-season-info {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        /* 重要日期 */
+        .important-dates {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .important-dates h4 {
+            margin-top: 0;
+        }
+        
+        .date-item {
+            margin: 5px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .date-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin: 15px 0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: #fff;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .world-page-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .world-left-panel,
+            .world-middle-panel,
+            .world-right-panel {
+                width: 100%;
+            }
+        }
+        
+        /* 信息页面样式 */
+        .info-page-layout {
+            display: grid;
+            grid-template-columns: 200px 1fr 300px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        /* 左侧导航 */
+        .info-left-panel {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .info-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .info-nav-btn {
+            padding: 12px;
+            border: none;
+            background-color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            text-align: left;
+        }
+        
+        .info-nav-btn.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        .info-nav-btn:hover {
+            background-color: #e8f4f8;
+        }
+        
+        .info-nav-btn.active:hover {
+            background-color: #2980b9;
+        }
+        
+        /* 中间内容区域 */
+        .info-middle-panel {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .info-content-section {
+            display: none;
+        }
+        
+        .info-content-section.active {
+            display: block;
+        }
+        
+        /* 新闻系统样式 */
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .news-header h3 {
+            margin: 0;
+        }
+        
+        .news-category-nav {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .news-category-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .news-category-btn.active {
+            background-color: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+        
+        .news-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .news-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .news-item:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .news-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .news-item-header h4 {
+            margin: 0;
+        }
+        
+        .news-category-badge {
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .news-item-meta {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .news-item-preview {
+            color: #333;
+        }
+        
+        /* 新闻详情 */
+        .news-detail {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .news-detail h3 {
+            margin-top: 0;
+        }
+        
+        .news-detail-meta {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .news-detail-content {
+            margin-bottom: 20px;
+        }
+        
+        .news-impact {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .news-impact h4 {
+            margin-top: 0;
+            color: #3498db;
+        }
+        
+        /* 论坛系统样式 */
+        .forum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .forum-header h3 {
+            margin: 0;
+        }
+        
+        .forum-category-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .forum-category-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .forum-category-btn.active {
+            background-color: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+        
+        .forum-posts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .forum-post-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .forum-post-item:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forum-post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .forum-post-header h4 {
+            margin: 0;
+        }
+        
+        .forum-category-badge {
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .forum-post-meta {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .forum-post-detail {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .forum-post-detail h3 {
+            margin-top: 0;
+        }
+        
+        .forum-post-detail-meta {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .forum-post-detail-content {
+            margin-bottom: 20px;
+        }
+        
+        .forum-post-replies {
+            margin-top: 20px;
+        }
+        
+        .forum-post-reply {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .reply-author {
+            font-weight: bold;
+        }
+        
+        .reply-date {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 通讯系统样式 */
+        .messages-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .messages-header h3 {
+            margin: 0;
+        }
+        
+        .messages-tabs {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .messages-tab-btn {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .messages-tab-btn.active {
+            background-color: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+        
+        .messages-search {
+            margin-bottom: 15px;
+        }
+        
+        .messages-search input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .message-item:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-item.unread {
+            border-left: 4px solid #3498db;
+            background-color: #f0f8ff;
+        }
+        
+        .message-item-header {
+            margin-bottom: 5px;
+        }
+        
+        .message-sender {
+            font-weight: bold;
+        }
+        
+        .message-subject {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .message-item-content {
+            margin-bottom: 5px;
+        }
+        
+        .message-item-meta {
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+        }
+        
+        .message-detail {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .message-detail-header {
+            margin-bottom: 15px;
+        }
+        
+        .message-detail-header h3 {
+            margin-top: 0;
+        }
+        
+        .message-subject {
+            font-size: 16px;
+            color: #333;
+            margin: 5px 0;
+        }
+        
+        .message-meta {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .message-type-badge {
+            background-color: #e0e0e0;
+            color: #666;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        
+        .message-conversation {
+            margin-bottom: 20px;
+        }
+        
+        .message-conversation-item {
+            margin-bottom: 15px;
+        }
+        
+        .message-conversation-item.sent {
+            text-align: right;
+        }
+        
+        .message-conversation-item.received {
+            text-align: left;
+        }
+        
+        .message-conversation-item .message-content {
+            background-color: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 15px;
+            display: inline-block;
+            max-width: 80%;
+        }
+        
+        .message-conversation-item.sent .message-content {
+            background-color: #3498db;
+            color: #fff;
+        }
+        
+        /* 通知系统样式 */
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .notifications-header h3 {
+            margin: 0;
+        }
+        
+        .notifications-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .notification-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .notification-item:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .notification-item.unread {
+            border-left: 4px solid #e74c3c;
+            background-color: #fff5f5;
+        }
+        
+        .notification-icon {
+            font-size: 24px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-content h4 {
+            margin: 0 0 5px 0;
+        }
+        
+        .notification-content p {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+        }
+        
+        .notification-time {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* 右侧详情面板 */
+        .info-right-panel {
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        #info-detail-panel h3 {
+            margin-top: 0;
+        }
+        
+        #info-detail-content {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 200px;
+        }
+        
+        /* 发帖模态框样式 */
+        #create-post-modal {
+            display: none;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .info-page-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-left-panel,
+            .info-middle-panel,
+            .info-right-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 角色创建页面 -->
+    <div id="character-creation" class="container">
+        <header class="creation-header">
+            <h1>创建你的角色</h1>
+            <p>塑造一个独一无二的角色，开启你的人生之旅</p>
+        </header>
+        
+        <main class="creation-main">
+            <!-- 随机生成按钮 -->
+            <div class="random-generate-section">
+                <button id="random-generate-btn" class="btn btn-primary btn-large">随机生成角色</button>
+                <p class="help-text">点击按钮自动生成一个完整角色</p>
+            </div>
+            
+            <!-- 基础信息表单 -->
+            <section class="form-section">
+                <h2>基础信息</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="char-name">姓名 <span class="required">*</span></label>
+                        <input type="text" id="char-name" name="name" placeholder="请输入角色姓名" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-age">年龄 <span class="required">*</span></label>
+                        <input type="number" id="char-age" name="age" min="1" max="120" value="18" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-gender">性别 <span class="required">*</span></label>
+                        <select id="char-gender" name="gender" required>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-race">种族 <span class="required">*</span></label>
+                        <select id="char-race" name="race" required>
+                            <option value="human">人类</option>
+                            <option value="elf">精灵</option>
+                            <option value="dwarf">矮人</option>
+                            <option value="orc">兽人</option>
+                            <option value="halfling">半身人</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-appearance">外貌特征</label>
+                        <select id="char-appearance" name="appearance">
+                            <option value="handsome">英俊/美丽</option>
+                            <option value="average">普通</option>
+                            <option value="unique">独特</option>
+                            <option value="plain">平凡</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-birthday">生日</label>
+                        <input type="date" id="char-birthday" name="birthday">
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 背景故事选择 -->
+            <section class="form-section">
+                <h2>背景故事</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="char-family">家庭背景 <span class="required">*</span></label>
+                        <select id="char-family" name="family" required>
+                            <option value="wealthy">富裕家庭</option>
+                            <option value="middle">中产家庭</option>
+                            <option value="poor">贫困家庭</option>
+                            <option value="broken">破碎家庭</option>
+                            <option value="orphan">孤儿</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-upbringing">成长经历 <span class="required">*</span></label>
+                        <select id="char-upbringing" name="upbringing" required>
+                            <option value="loving">充满爱</option>
+                            <option value="strict">严格</option>
+                            <option value="neglected">被忽视</option>
+                            <option value="adventurous">充满冒险</option>
+                            <option value="stable">稳定</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-education">教育背景 <span class="required">*</span></label>
+                        <select id="char-education" name="education" required>
+                            <option value="highschool">高中</option>
+                            <option value="college">大学</option>
+                            <option value="graduate">研究生</option>
+                            <option value="vocational">职业教育</option>
+                            <option value="self-taught">自学成才</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 属性点分配系统 -->
+            <section class="form-section">
+                <h2>属性点分配</h2>
+                <div class="attribute-section">
+                    <div class="attribute-grid">
+                        <div class="attribute-item">
+                            <label for="attr-intelligence">智力</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="intelligence">-</button>
+                                <input type="number" id="attr-intelligence" name="intelligence" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="intelligence">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-charisma">魅力</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="charisma">-</button>
+                                <input type="number" id="attr-charisma" name="charisma" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="charisma">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-physique">体魄</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="physique">-</button>
+                                <input type="number" id="attr-physique" name="physique" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="physique">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-emotional">情商</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="emotional">-</button>
+                                <input type="number" id="attr-emotional" name="emotional" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="emotional">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-luck">运气</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="luck">-</button>
+                                <input type="number" id="attr-luck" name="luck" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="luck">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-willpower">意志</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="willpower">-</button>
+                                <input type="number" id="attr-willpower" name="willpower" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="willpower">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-creativity">创造力</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="creativity">-</button>
+                                <input type="number" id="attr-creativity" name="creativity" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="creativity">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="attribute-item">
+                            <label for="attr-adaptability">适应力</label>
+                            <div class="attribute-controls">
+                                <button type="button" class="attr-btn attr-decrease" data-attr="adaptability">-</button>
+                                <input type="number" id="attr-adaptability" name="adaptability" min="1" max="10" value="5" readonly>
+                                <button type="button" class="attr-btn attr-increase" data-attr="adaptability">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="attribute-total">
+                        <p>剩余点数: <span id="attr-remaining">30</span>/40</p>
+                    </div>
+                    
+                    <div class="radar-chart-container">
+                        <canvas id="attribute-radar" width="300" height="300"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 目标设定 -->
+            <section class="form-section">
+                <h2>目标设定</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="char-life-goal">人生目标 <span class="required">*</span></label>
+                        <select id="char-life-goal" name="lifeGoal" required>
+                            <option value="wealth">追求财富</option>
+                            <option value="fame">追求名声</option>
+                            <option value="knowledge">追求知识</option>
+                            <option value="happiness">追求幸福</option>
+                            <option value="power">追求权力</option>
+                            <option value="adventure">追求冒险</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-short-goal">短期目标</label>
+                        <textarea id="char-short-goal" name="shortGoal" rows="3" placeholder="请输入角色的短期目标"></textarea>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 世界观选择 -->
+            <section class="form-section">
+                <h2>世界观选择</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="char-era">时代背景 <span class="required">*</span></label>
+                        <select id="char-era" name="era" required>
+                            <option value="ancient">古代</option>
+                            <option value="medieval">中世纪</option>
+                            <option value="modern">现代</option>
+                            <option value="future">未来</option>
+                            <option value="fantasy">奇幻</option>
+                            <option value="scifi">科幻</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-tone">世界基调 <span class="required">*</span></label>
+                        <select id="char-tone" name="tone" required>
+                            <option value="optimistic">乐观</option>
+                            <option value="realistic">现实</option>
+                            <option value="dark">黑暗</option>
+                            <option value="whimsical">奇幻</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="char-supernatural">超自然元素</label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="char-supernatural" name="supernatural">
+                            <label for="char-supernatural">启用超自然元素</label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 开始游戏按钮 -->
+            <div class="start-game-section">
+                <button type="submit" id="start-game-btn" class="btn btn-success btn-large">开始游戏</button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- API配置页面 -->
+    <div id="api-config" class="container" style="display: none;">
+        <header class="creation-header">
+            <h1>API配置</h1>
+            <p>配置AI接口，开始你的人生故事</p>
+        </header>
+        
+        <main class="creation-main">
+            <!-- API提供商选择 -->
+            <section class="form-section">
+                <h2>AI提供商</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="api-provider">提供商 <span class="required">*</span></label>
+                        <select id="api-provider" name="apiProvider" required>
+                            <option value="openai">OpenAI</option>
+                            <option value="claude">Claude</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- API密钥配置 -->
+            <section class="form-section">
+                <h2>API密钥配置</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="api-key">API密钥 <span class="required">*</span></label>
+                        <div class="password-input-group">
+                            <input type="password" id="api-key" name="apiKey" placeholder="请输入API密钥" required>
+                            <button type="button" id="toggle-key-visibility" class="password-toggle-btn">
+                                <span class="show-text">显示</span>
+                                <span class="hide-text" style="display: none;">隐藏</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="api-base-url">Base URL</label>
+                        <input type="url" id="api-base-url" name="apiBaseUrl" placeholder="如: https://api.openai.com/v1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="api-model">模型选择 <span class="required">*</span></label>
+                        <select id="api-model" name="apiModel" required>
+                            <option value="gpt-4">gpt-4</option>
+                            <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- API连接测试 -->
+            <section class="form-section">
+                <h2>连接测试</h2>
+                <div class="test-section">
+                    <button id="test-api-btn" class="btn btn-primary">测试连接</button>
+                    <div id="test-result" class="test-result"></div>
+                </div>
+            </section>
+            
+            <!-- 高级设置 -->
+            <section class="form-section">
+                <div class="section-header">
+                    <h2>高级设置</h2>
+                    <button type="button" id="toggle-advanced-settings" class="toggle-btn">展开</button>
+                </div>
+                <div id="advanced-settings" class="advanced-settings" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="temperature">温度 <span id="temperature-value">0.7</span></label>
+                            <input type="range" id="temperature" name="temperature" min="0" max="1" step="0.1" value="0.7">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="max-tokens">最大Token数</label>
+                            <input type="number" id="max-tokens" name="maxTokens" min="100" max="4096" value="1000">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="top-p">Top P</label>
+                            <input type="range" id="top-p" name="topP" min="0" max="1" step="0.1" value="1">
+                            <span class="range-value">1.0</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="frequency-penalty">频率惩罚</label>
+                            <input type="range" id="frequency-penalty" name="frequencyPenalty" min="-2" max="2" step="0.1" value="0">
+                            <span class="range-value">0.0</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="presence-penalty">存在惩罚</label>
+                            <input type="range" id="presence-penalty" name="presencePenalty" min="-2" max="2" step="0.1" value="0">
+                            <span class="range-value">0.0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 系统提示词 -->
+            <section class="form-section">
+                <h2>系统提示词</h2>
+                <div class="form-group">
+                    <label for="system-prompt">初始提示词</label>
+                    <textarea id="system-prompt" name="systemPrompt" rows="10" placeholder="请输入系统提示词"></textarea>
+                    <p class="help-text">这将作为AI的初始指令，指导AI生成故事</p>
+                </div>
+            </section>
+            
+            <!-- 开始游戏按钮 -->
+            <div class="start-game-section">
+                <button id="api-config-start-game" class="btn btn-success btn-large">开始游戏</button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- 主游戏界面 -->
+    <div id="main-game" class="container" style="display: none;">
+        <!-- 顶部状态栏 -->
+        <header id="status-bar">
+            <div id="game-time">时间：00:00</div>
+            <div id="game-location">位置：家</div>
+        </header>
+        
+        <!-- 选项卡导航栏 -->
+        <nav id="tab-nav">
+            <div class="tab active" data-tab="story">剧情</div>
+            <div class="tab" data-tab="character">角色</div>
+            <div class="tab" data-tab="inventory">物品</div>
+            <div class="tab" data-tab="skills">技能</div>
+            <div class="tab" data-tab="world">世界</div>
+            <div class="tab" data-tab="info">信息</div>
+            <div class="tab" data-tab="settings">设置</div>
+        </nav>
+        
+        <!-- 主内容区域 -->
+        <main id="main-content">
+            <section id="story-content" class="content-section active">
+                <!-- 对话历史区域 -->
+                <div class="conversation-container">
+                    <div id="conversation-history" class="conversation-history">
+                        <!-- 对话消息将动态添加到这里 -->
+                    </div>
+                    
+                    <!-- 时间跳跃按钮区域 -->
+                    <div class="time-jump-section">
+                        <button id="end-day-btn" class="time-jump-btn">结束今日</button>
+                        <button id="end-week-btn" class="time-jump-btn">结束本周</button>
+                        <button id="end-year-btn" class="time-jump-btn">结束今年</button>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="character-content" class="content-section">
+                <h2>角色信息</h2>
+                <!-- 三栏布局 -->
+                <div class="character-page-layout">
+                    <!-- 左侧：基础信息和状态 -->
+                    <div class="left-panel">
+                        <!-- 基础信息区域 -->
+                        <div class="info-section">
+                            <div class="section-header">
+                                <h3>基础信息</h3>
+                                <button id="edit-info-btn" class="btn btn-small btn-primary">编辑信息</button>
+                            </div>
+                            <div id="basic-info" class="info-content">
+                                <div class="info-row">
+                                    <span class="info-label">姓名:</span>
+                                    <span id="char-name-display" class="info-value">默认角色</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">年龄:</span>
+                                    <span id="char-age-display" class="info-value">18</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">性别:</span>
+                                    <span id="char-gender-display" class="info-value">男</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">种族:</span>
+                                    <span id="char-race-display" class="info-value">人类</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">生日:</span>
+                                    <span id="char-birthday-display" class="info-value">未设置</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 实时状态区域 -->
+                        <div class="status-section">
+                            <h3>实时状态</h3>
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <div class="status-label">健康</div>
+                                    <div class="status-bar-container">
+                                        <div id="health-bar" class="status-bar" style="width: 100%"></div>
+                                        <span id="health-value" class="status-value">100</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">能量</div>
+                                    <div class="status-bar-container">
+                                        <div id="energy-bar" class="status-bar" style="width: 100%"></div>
+                                        <span id="energy-value" class="status-value">100</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">心情</div>
+                                    <div class="status-bar-container">
+                                        <div id="happiness-bar" class="status-bar" style="width: 100%"></div>
+                                        <span id="happiness-value" class="status-value">100</span>
+                                    </div>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-label">社交</div>
+                                    <div class="status-bar-container">
+                                        <div id="social-bar" class="status-bar" style="width: 75%"></div>
+                                        <span id="social-value" class="status-value">75</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 状态时间线 -->
+                        <div class="timeline-section">
+                            <h3>状态变化</h3>
+                            <div id="status-timeline" class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">今天 10:00</div>
+                                        <div class="timeline-text">健康状态良好</div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-time">昨天 18:30</div>
+                                        <div class="timeline-text">心情提升</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 中间：属性和技能 -->
+                    <div class="middle-panel">
+                        <!-- 属性系统 -->
+                        <div class="attribute-section">
+                            <h3>属性</h3>
+                            <div class="attribute-grid">
+                                <div class="attribute-item">
+                                    <div class="attr-label">智力</div>
+                                    <div class="attr-value" id="attr-intelligence">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">魅力</div>
+                                    <div class="attr-value" id="attr-charisma">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">体魄</div>
+                                    <div class="attr-value" id="attr-physique">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">情商</div>
+                                    <div class="attr-value" id="attr-emotional">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">运气</div>
+                                    <div class="attr-value" id="attr-luck">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">意志</div>
+                                    <div class="attr-value" id="attr-willpower">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">创造力</div>
+                                    <div class="attr-value" id="attr-creativity">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                                <div class="attribute-item">
+                                    <div class="attr-label">适应力</div>
+                                    <div class="attr-value" id="attr-adaptability">5</div>
+                                    <div class="attr-bar-container">
+                                        <div class="attr-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 属性雷达图 -->
+                            <div class="radar-chart-container">
+                                <canvas id="character-radar-chart" width="300" height="300"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- 技能树系统 -->
+                        <div class="skills-section">
+                            <div class="section-header">
+                                <h3>技能树</h3>
+                                <button id="toggle-skills-btn" class="btn btn-small btn-secondary">展开全部</button>
+                            </div>
+                            <div id="skill-tree" class="skill-tree">
+                                <!-- 技能分支 1 -->
+                                <div class="skill-branch">
+                                    <div class="branch-header">
+                                        <h4>学习技能</h4>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div class="branch-content">
+                                        <div class="skill-item">
+                                            <div class="skill-name">阅读</div>
+                                            <div class="skill-progress">
+                                                <div class="skill-bar" style="width: 70%"></div>
+                                                <span class="skill-level">Lv.7</span>
+                                            </div>
+                                        </div>
+                                        <div class="skill-item">
+                                            <div class="skill-name">写作</div>
+                                            <div class="skill-progress">
+                                                <div class="skill-bar" style="width: 50%"></div>
+                                                <span class="skill-level">Lv.5</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 技能分支 2 -->
+                                <div class="skill-branch">
+                                    <div class="branch-header">
+                                        <h4>生活技能</h4>
+                                        <span class="toggle-icon">▼</span>
+                                    </div>
+                                    <div class="branch-content">
+                                        <div class="skill-item">
+                                            <div class="skill-name">烹饪</div>
+                                            <div class="skill-progress">
+                                                <div class="skill-bar" style="width: 30%"></div>
+                                                <span class="skill-level">Lv.3</span>
+                                            </div>
+                                        </div>
+                                        <div class="skill-item">
+                                            <div class="skill-name">清洁</div>
+                                            <div class="skill-progress">
+                                                <div class="skill-bar" style="width: 40%"></div>
+                                                <span class="skill-level">Lv.4</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 属性变化历史 -->
+                        <div class="attribute-history-section">
+                            <h3>属性变化历史</h3>
+                            <div id="attribute-history" class="history-list">
+                                <div class="history-item">
+                                    <span class="history-date">今天</span>
+                                    <span class="history-event">智力 +1</span>
+                                </div>
+                                <div class="history-item">
+                                    <span class="history-date">昨天</span>
+                                    <span class="history-event">魅力 +1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：道具和目标 -->
+                    <div class="right-panel">
+                        <!-- 道具系统 -->
+                        <div class="inventory-section">
+                            <div class="section-header">
+                                <h3>背包</h3>
+                                <div class="inventory-tabs">
+                                    <button class="tab-btn active" data-tab="all">全部</button>
+                                    <button class="tab-btn" data-tab="weapon">武器</button>
+                                    <button class="tab-btn" data-tab="consumable">消耗品</button>
+                                    <button class="tab-btn" data-tab="equipment">装备</button>
+                                    <button class="tab-btn" data-tab="other">其他</button>
+                                </div>
+                            </div>
+                            <div id="inventory-grid" class="inventory-grid">
+                                <div class="inventory-item" data-item-id="1">
+                                    <div class="item-icon">📚</div>
+                                    <div class="item-name">书本</div>
+                                    <div class="item-count">x1</div>
+                                </div>
+                                <div class="inventory-item" data-item-id="2">
+                                    <div class="item-icon">🍎</div>
+                                    <div class="item-name">苹果</div>
+                                    <div class="item-count">x3</div>
+                                </div>
+                                <div class="inventory-item" data-item-id="3">
+                                    <div class="item-icon">🔧</div>
+                                    <div class="item-name">工具</div>
+                                    <div class="item-count">x1</div>
+                                </div>
+                            </div>
+                            <!-- 物品详细视图 -->
+                            <div id="item-detail" class="item-detail" style="display: none;">
+                                <h4 id="item-detail-name">物品名称</h4>
+                                <div class="item-detail-content">
+                                    <div class="item-detail-icon">📦</div>
+                                    <div class="item-detail-info">
+                                        <div class="detail-row">
+                                            <span class="detail-label">类型:</span>
+                                            <span id="item-detail-type" class="detail-value">其他</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">描述:</span>
+                                            <span id="item-detail-desc" class="detail-value">无描述</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-label">效果:</span>
+                                            <span id="item-detail-effect" class="detail-value">无效果</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="item-actions">
+                                    <button id="use-item-btn" class="btn btn-primary">使用</button>
+                                    <button id="drop-item-btn" class="btn btn-danger">丢弃</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 目标系统 -->
+                        <div class="goals-section">
+                            <h3>目标</h3>
+                            <div class="goal-tabs">
+                                <button class="tab-btn active" data-tab="main">主线</button>
+                                <button class="tab-btn" data-tab="side">支线</button>
+                                <button class="tab-btn" data-tab="daily">每日</button>
+                            </div>
+                            <div id="goals-list" class="goals-list">
+                                <div class="goal-item">
+                                    <div class="goal-header">
+                                        <h4>开始冒险</h4>
+                                        <span class="goal-status">进行中</span>
+                                    </div>
+                                    <div class="goal-progress">
+                                        <div class="goal-bar" style="width: 30%"></div>
+                                        <span class="goal-percentage">30%</span>
+                                    </div>
+                                    <div class="goal-desc">开始你的人生冒险，探索这个世界</div>
+                                </div>
+                                <div class="goal-item">
+                                    <div class="goal-header">
+                                        <h4>学习新技能</h4>
+                                        <span class="goal-status">待开始</span>
+                                    </div>
+                                    <div class="goal-progress">
+                                        <div class="goal-bar" style="width: 0%"></div>
+                                        <span class="goal-percentage">0%</span>
+                                    </div>
+                                    <div class="goal-desc">学习一项新的技能</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 备忘录系统 -->
+                        <div class="memo-section">
+                            <div class="section-header">
+                                <h3>备忘录</h3>
+                                <div class="memo-tabs">
+                                    <button class="tab-btn active" data-tab="diary">日记</button>
+                                    <button class="tab-btn" data-tab="notes">笔记</button>
+                                    <button class="tab-btn" data-tab="todo">待办</button>
+                                </div>
+                            </div>
+                            <div id="memo-content" class="memo-content">
+                                <!-- 日记内容 -->
+                                <div class="memo-tab-content active" id="diary-content">
+                                    <div class="diary-entry">
+                                        <div class="diary-date">2026-01-20</div>
+                                        <div class="diary-text">今天开始了我的新生活，充满了期待...</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 笔记内容 -->
+                                <div class="memo-tab-content" id="notes-content">
+                                    <div class="note-item">
+                                        <div class="note-title">重要提示</div>
+                                        <div class="note-text">记得每天学习新技能</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 待办内容 -->
+                                <div class="memo-tab-content" id="todo-content">
+                                    <div class="todo-item">
+                                        <input type="checkbox">
+                                        <span>完成角色创建</span>
+                                    </div>
+                                    <div class="todo-item">
+                                        <input type="checkbox" checked>
+                                        <span>配置API</span>
+                                    </div>
+                                    <div class="todo-item">
+                                        <input type="checkbox">
+                                        <span>开始游戏</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="inventory-content" class="content-section">
+                <h2>物品背包</h2>
+                <p>你的物品将在这里显示...</p>
+            </section>
+            
+            <section id="skills-content" class="content-section">
+                <h2>技能面板</h2>
+                <p>你的技能将在这里显示...</p>
+            </section>
+            
+            <section id="world-content" class="content-section">
+                <h2>世界</h2>
+                <!-- 世界页面布局 -->
+                <div class="world-page-layout">
+                    <!-- 左侧：地图系统 -->
+                    <div class="world-left-panel">
+                        <!-- 地图控制区域 -->
+                        <div class="map-controls">
+                            <div class="map-layer-controls">
+                                <button class="layer-btn active" data-layer="world">世界地图</button>
+                                <button class="layer-btn" data-layer="region">区域地图</button>
+                                <button class="layer-btn" data-layer="indoor">室内地图</button>
+                            </div>
+                            <div class="map-actions">
+                                <button id="quick-travel-btn" class="btn btn-primary">快速旅行</button>
+                                <button id="add-marker-btn" class="btn btn-secondary">添加标记</button>
+                                <button id="toggle-exploration-btn" class="btn btn-secondary">显示探索度</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 地图显示区域 -->
+                        <div class="map-container">
+                            <canvas id="world-map" width="400" height="300"></canvas>
+                            <div id="map-markers"></div>
+                        </div>
+                        
+                        <!-- 探索度显示 -->
+                        <div class="exploration-info">
+                            <h3>探索度</h3>
+                            <div class="exploration-bar-container">
+                                <div class="exploration-bar" style="width: 30%"></div>
+                                <span class="exploration-value">30%</span>
+                            </div>
+                            <div class="exploration-stats">
+                                <span>已探索地点: 5/20</span>
+                                <span>发现事件: 3/15</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 中间：地点管理系统 -->
+                    <div class="world-middle-panel">
+                        <!-- 地点分类导航 -->
+                        <div class="location-category-nav">
+                            <button class="category-btn active" data-category="all">全部</button>
+                            <button class="category-btn" data-category="residence">住宅</button>
+                            <button class="category-btn" data-category="commercial">商业</button>
+                            <button class="category-btn" data-category="entertainment">娱乐</button>
+                            <button class="category-btn" data-category="nature">自然</button>
+                            <button class="category-btn" data-category="other">其他</button>
+                        </div>
+                        
+                        <!-- 地点列表 -->
+                        <div class="location-list">
+                            <div class="location-item" data-location-id="1">
+                                <h4>家</h4>
+                                <span class="location-category">住宅</span>
+                                <span class="location-exploration">已探索</span>
+                            </div>
+                            <div class="location-item" data-location-id="2">
+                                <h4>学校</h4>
+                                <span class="location-category">教育</span>
+                                <span class="location-exploration">已探索</span>
+                            </div>
+                            <div class="location-item" data-location-id="3">
+                                <h4>商店</h4>
+                                <span class="location-category">商业</span>
+                                <span class="location-exploration">已探索</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 地点详情 -->
+                        <div class="location-detail">
+                            <h3>地点详情</h3>
+                            <div id="location-detail-content">
+                                <p>请选择一个地点查看详情</p>
+                            </div>
+                            <div class="location-actions">
+                                <button id="edit-location-btn" class="btn btn-primary">编辑地点</button>
+                                <button id="visit-location-btn" class="btn btn-secondary">前往地点</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：世界书和时间系统 -->
+                    <div class="world-right-panel">
+                        <!-- 世界书选项卡 -->
+                        <div class="worldbook-tabs">
+                            <button class="tab-btn active" data-tab="encyclopedia">百科</button>
+                            <button class="tab-btn" data-tab="timeline">时间线</button>
+                            <button class="tab-btn" data-tab="rules">规则</button>
+                            <button class="tab-btn" data-tab="calendar">日历</button>
+                        </div>
+                        
+                        <!-- 世界书内容 -->
+                        <div class="worldbook-content">
+                            <!-- 百科内容 -->
+                            <div id="encyclopedia-content" class="worldbook-tab-content active">
+                                <h3>世界观百科</h3>
+                                <div class="encyclopedia-categories">
+                                    <div class="encyclopedia-category">
+                                        <h4>地理</h4>
+                                        <div class="encyclopedia-items">
+                                            <div class="encyclopedia-item">城市</div>
+                                            <div class="encyclopedia-item">森林</div>
+                                            <div class="encyclopedia-item">河流</div>
+                                        </div>
+                                    </div>
+                                    <div class="encyclopedia-category">
+                                        <h4>人物</h4>
+                                        <div class="encyclopedia-items">
+                                            <div class="encyclopedia-item">NPC1</div>
+                                            <div class="encyclopedia-item">NPC2</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 时间线内容 -->
+                            <div id="timeline-content" class="worldbook-tab-content">
+                                <h3>历史时间线</h3>
+                                <div class="timeline-container">
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">游戏开始前100年</div>
+                                        <div class="timeline-event">世界创建</div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">游戏开始前10年</div>
+                                        <div class="timeline-event">重要事件发生</div>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <div class="timeline-date">游戏开始</div>
+                                        <div class="timeline-event">玩家出生</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 规则内容 -->
+                            <div id="rules-content" class="worldbook-tab-content">
+                                <h3>社会规则</h3>
+                                <div class="rules-list">
+                                    <div class="rule-item">
+                                        <h4>基本规则</h4>
+                                        <p>规则描述...</p>
+                                    </div>
+                                    <div class="rule-item">
+                                        <h4>社交规则</h4>
+                                        <p>规则描述...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 日历内容 -->
+                            <div id="calendar-content" class="worldbook-tab-content">
+                                <div class="calendar-header">
+                                    <h3>游戏日历</h3>
+                                    <div class="calendar-controls">
+                                        <button id="prev-month-btn">‹</button>
+                                        <span id="current-month">2026年1月</span>
+                                        <button id="next-month-btn">›</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="calendar-grid">
+                                    <!-- 日历网格将动态生成 -->
+                                </div>
+                                
+                                <!-- 天气和季节 -->
+                                <div class="weather-season-info">
+                                    <div class="season">季节: 冬季</div>
+                                    <div class="weather">天气: 晴天</div>
+                                    <div class="temperature">温度: 10°C</div>
+                                </div>
+                                
+                                <!-- 重要日期 -->
+                                <div class="important-dates">
+                                    <h4>重要日期</h4>
+                                    <div class="date-item">1月1日: 新年</div>
+                                    <div class="date-item">1月20日: 角色生日</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 编辑功能模态框 -->
+                <div id="edit-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h2 id="modal-title">编辑地点</h2>
+                        <form id="edit-form">
+                            <div class="form-group">
+                                <label for="location-name">名称</label>
+                                <input type="text" id="location-name" name="name">
+                            </div>
+                            <div class="form-group">
+                                <label for="location-category">分类</label>
+                                <select id="location-category" name="category">
+                                    <option value="residence">住宅</option>
+                                    <option value="commercial">商业</option>
+                                    <option value="entertainment">娱乐</option>
+                                    <option value="nature">自然</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="location-description">描述</label>
+                                <textarea id="location-description" name="description" rows="4"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="location-npcs">相关NPC</label>
+                                <input type="text" id="location-npcs" name="npcs" placeholder="逗号分隔">
+                            </div>
+                            <div class="form-group">
+                                <label for="location-events">相关事件</label>
+                                <input type="text" id="location-events" name="events" placeholder="逗号分隔">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存</button>
+                                <button type="button" id="cancel-edit-btn" class="btn btn-secondary">取消</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="info-content" class="content-section">
+                <h2>信息</h2>
+                <!-- 信息页面布局 -->
+                <div class="info-page-layout">
+                    <!-- 左侧：导航菜单 -->
+                    <div class="info-left-panel">
+                        <div class="info-nav">
+                            <button class="info-nav-btn active" data-info-type="news">新闻</button>
+                            <button class="info-nav-btn" data-info-type="forum">论坛</button>
+                            <button class="info-nav-btn" data-info-type="messages">通讯</button>
+                            <button class="info-nav-btn" data-info-type="notifications">通知</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 中间：主内容区域 -->
+                    <div class="info-middle-panel">
+                        <!-- 新闻系统 -->
+                        <div id="news-content" class="info-content-section active">
+                            <div class="news-header">
+                                <h3>新闻</h3>
+                                <div class="news-category-nav">
+                                    <button class="news-category-btn active" data-category="all">全部</button>
+                                    <button class="news-category-btn" data-category="world">世界</button>
+                                    <button class="news-category-btn" data-category="local">本地</button>
+                                    <button class="news-category-btn" data-category="industry">行业</button>
+                                </div>
+                            </div>
+                            
+                            <div class="news-timeline">
+                                <!-- 新闻列表将动态生成 -->
+                            </div>
+                            
+                            <div id="news-detail" class="news-detail" style="display: none;">
+                                <!-- 新闻详情将动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 论坛系统 -->
+                        <div id="forum-content" class="info-content-section">
+                            <div class="forum-header">
+                                <h3>论坛</h3>
+                                <div class="forum-actions">
+                                    <button id="create-post-btn" class="btn btn-primary">发帖</button>
+                                </div>
+                            </div>
+                            
+                            <div class="forum-category-nav">
+                                <button class="forum-category-btn active" data-category="all">全部</button>
+                                <button class="forum-category-btn" data-category="general">综合讨论</button>
+                                <button class="forum-category-btn" data-category="game">游戏攻略</button>
+                                <button class="forum-category-btn" data-category="life">生活分享</button>
+                            </div>
+                            
+                            <div class="forum-posts-list">
+                                <!-- 帖子列表将动态生成 -->
+                            </div>
+                            
+                            <div id="forum-post-detail" class="forum-post-detail" style="display: none;">
+                                <!-- 帖子详情将动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 通讯记录 -->
+                        <div id="messages-content" class="info-content-section">
+                            <div class="messages-header">
+                                <h3>通讯</h3>
+                                <div class="messages-tabs">
+                                    <button class="messages-tab-btn active" data-messages-type="sms">短信</button>
+                                    <button class="messages-tab-btn" data-messages-type="email">邮件</button>
+                                    <button class="messages-tab-btn" data-messages-type="social">社交媒体</button>
+                                </div>
+                            </div>
+                            
+                            <div class="messages-search">
+                                <input type="text" id="messages-search" placeholder="搜索通讯...">
+                            </div>
+                            
+                            <div class="messages-list">
+                                <!-- 通讯列表将动态生成 -->
+                            </div>
+                            
+                            <div id="message-detail" class="message-detail" style="display: none;">
+                                <!-- 通讯详情将动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 通知中心 -->
+                        <div id="notifications-content" class="info-content-section">
+                            <div class="notifications-header">
+                                <h3>通知</h3>
+                                <div class="notifications-actions">
+                                    <button id="mark-all-read-btn" class="btn btn-secondary">全部已读</button>
+                                    <button id="clear-notifications-btn" class="btn btn-secondary">清空通知</button>
+                                </div>
+                            </div>
+                            
+                            <div class="notifications-list">
+                                <!-- 通知列表将动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：详情或辅助区域 -->
+                    <div class="info-right-panel">
+                        <div id="info-detail-panel">
+                            <h3>详情</h3>
+                            <div id="info-detail-content">
+                                <p>请选择左侧内容查看详情</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 发帖模态框 -->
+                <div id="create-post-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h2>发布新帖</h2>
+                        <form id="create-post-form">
+                            <div class="form-group">
+                                <label for="post-title">标题</label>
+                                <input type="text" id="post-title" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="post-category">分类</label>
+                                <select id="post-category" name="category" required>
+                                    <option value="general">综合讨论</option>
+                                    <option value="game">游戏攻略</option>
+                                    <option value="life">生活分享</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="post-content">内容</label>
+                                <textarea id="post-content" name="content" rows="6" required></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">发布</button>
+                                <button type="button" id="cancel-post-btn" class="btn btn-secondary">取消</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="settings-content" class="content-section">
+                <h2>游戏设置</h2>
+                
+                <!-- 设置页面选项卡导航 -->
+                <div class="settings-tabs">
+                    <button class="settings-tab-btn active" data-tab="ai-config">AI配置</button>
+                    <button class="settings-tab-btn" data-tab="game-settings">游戏设置</button>
+                    <button class="settings-tab-btn" data-tab="save-system">存档系统</button>
+                    <button class="settings-tab-btn" data-tab="preset-management">预设管理</button>
+                    <button class="settings-tab-btn" data-tab="data-management">数据管理</button>
+                </div>
+                
+                <!-- AI配置管理 -->
+                <div id="ai-config-content" class="settings-tab-content active">
+                    <h3>AI配置管理</h3>
+                    
+                    <div class="settings-panel">
+                        <h4>API设置</h4>
+                        <form id="api-settings-form">
+                            <div class="form-group">
+                                <label for="api-provider">AI提供商</label>
+                                <select id="api-provider" name="apiProvider">
+                                    <option value="openai">OpenAI</option>
+                                    <option value="claude">Claude</option>
+                                    <option value="custom">自定义</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="api-key">API密钥</label>
+                                <div class="password-input-group">
+                                    <input type="password" id="api-key" name="apiKey" placeholder="输入API密钥">
+                                    <button type="button" id="toggle-api-key" class="password-toggle">显示</button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="api-base-url">API基础URL</label>
+                                <input type="url" id="api-base-url" name="apiBaseUrl" placeholder="https://api.openai.com/v1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="api-model">模型</label>
+                                <select id="api-model" name="apiModel">
+                                    <option value="gpt-4">GPT-4</option>
+                                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                    <option value="claude-3-opus-20240229">Claude 3 Opus</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                                <button type="button" id="test-api-connection" class="btn btn-secondary">测试连接</button>
+                            </div>
+                        </form>
+                        
+                        <div id="api-connection-status" class="connection-status" style="margin-top: 10px;"></div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>模型参数</h4>
+                        <form id="model-params-form">
+                            <div class="form-group">
+                                <label for="temperature">温度 <span id="temperature-value">0.7</span></label>
+                                <input type="range" id="temperature" name="temperature" min="0" max="1" step="0.1" value="0.7">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="max-tokens">最大Token数</label>
+                                <input type="number" id="max-tokens" name="maxTokens" min="100" max="4096" value="1000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="top-p">Top P <span id="top-p-value">1.0</span></label>
+                                <input type="range" id="top-p" name="topP" min="0" max="1" step="0.1" value="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="frequency-penalty">频率惩罚 <span id="frequency-penalty-value">0.0</span></label>
+                                <input type="range" id="frequency-penalty" name="frequencyPenalty" min="-2" max="2" step="0.1" value="0">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="presence-penalty">存在惩罚 <span id="presence-penalty-value">0.0</span></label>
+                                <input type="range" id="presence-penalty" name="presencePenalty" min="-2" max="2" step="0.1" value="0">
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存参数</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>提示词管理</h4>
+                        <div class="prompt-editor">
+                            <div class="prompt-tabs">
+                                <button class="prompt-tab-btn active" data-tab="system-prompt">系统提示词</button>
+                                <button class="prompt-tab-btn" data-tab="user-prompt">用户提示词</button>
+                            </div>
+                            
+                            <div class="prompt-content">
+                                <div id="system-prompt-content" class="prompt-tab-content active">
+                                    <textarea id="system-prompt" name="systemPrompt" rows="10" placeholder="输入系统提示词..."></textarea>
+                                </div>
+                                <div id="user-prompt-content" class="prompt-tab-content">
+                                    <textarea id="user-prompt" name="userPrompt" rows="10" placeholder="输入用户提示词..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="save-prompt" class="btn btn-primary">保存提示词</button>
+                                <button type="button" id="load-prompt" class="btn btn-secondary">加载默认</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 游戏设置 -->
+                <div id="game-settings-content" class="settings-tab-content">
+                    <h3>游戏设置</h3>
+                    
+                    <div class="settings-panel">
+                        <h4>时间设置</h4>
+                        <form id="time-settings-form">
+                            <div class="form-group">
+                                <label for="time-speed">时间流速</label>
+                                <select id="time-speed" name="timeSpeed">
+                                    <option value="slow">慢速</option>
+                                    <option value="normal" selected>正常</option>
+                                    <option value="fast">快速</option>
+                                    <option value="ultra-fast">极速</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="day-length">一天长度（分钟）</label>
+                                <input type="number" id="day-length" name="dayLength" min="1" max="60" value="10">
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>难度设置</h4>
+                        <form id="difficulty-settings-form">
+                            <div class="form-group">
+                                <label for="difficulty">游戏难度</label>
+                                <select id="difficulty" name="difficulty">
+                                    <option value="easy">简单</option>
+                                    <option value="normal" selected>正常</option>
+                                    <option value="hard">困难</option>
+                                    <option value="expert">专家</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-frequency">事件频率</label>
+                                <input type="range" id="event-frequency" name="eventFrequency" min="1" max="10" step="1" value="5">
+                                <span>低 <span id="event-frequency-value">5</span> 高</span>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>内容过滤</h4>
+                        <form id="content-filter-form">
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="filter-violence" name="filterViolence" checked>
+                                    过滤暴力内容
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="filter-adult" name="filterAdult" checked>
+                                    过滤成人内容
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="filter-language" name="filterLanguage" checked>
+                                    过滤不良语言
+                                </label>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>界面个性化</h4>
+                        <form id="interface-settings-form">
+                            <div class="form-group">
+                                <label for="theme">主题</label>
+                                <select id="theme" name="theme">
+                                    <option value="light" selected>浅色</option>
+                                    <option value="dark">深色</option>
+                                    <option value="auto">自动</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="font-size">字体大小</label>
+                                <select id="font-size" name="fontSize">
+                                    <option value="small">小</option>
+                                    <option value="medium" selected>中</option>
+                                    <option value="large">大</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 存档系统 -->
+                <div id="save-system-content" class="settings-tab-content">
+                    <h3>存档系统</h3>
+                    
+                    <div class="save-slots-container">
+                        <div class="save-slot" data-slot-id="1">
+                            <div class="save-slot-header">
+                                <h4>存档槽 1</h4>
+                                <div class="save-slot-actions">
+                                    <button class="btn btn-small btn-primary load-save">读取</button>
+                                    <button class="btn btn-small btn-secondary delete-save">删除</button>
+                                </div>
+                            </div>
+                            <div class="save-slot-info">
+                                <p class="save-date">无存档数据</p>
+                                <p class="save-character">-</p>
+                                <p class="save-progress">进度: 0%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="save-slot" data-slot-id="2">
+                            <div class="save-slot-header">
+                                <h4>存档槽 2</h4>
+                                <div class="save-slot-actions">
+                                    <button class="btn btn-small btn-primary load-save">读取</button>
+                                    <button class="btn btn-small btn-secondary delete-save">删除</button>
+                                </div>
+                            </div>
+                            <div class="save-slot-info">
+                                <p class="save-date">无存档数据</p>
+                                <p class="save-character">-</p>
+                                <p class="save-progress">进度: 0%</p>
+                            </div>
+                        </div>
+                        
+                        <div class="save-slot" data-slot-id="3">
+                            <div class="save-slot-header">
+                                <h4>存档槽 3</h4>
+                                <div class="save-slot-actions">
+                                    <button class="btn btn-small btn-primary load-save">读取</button>
+                                    <button class="btn btn-small btn-secondary delete-save">删除</button>
+                                </div>
+                            </div>
+                            <div class="save-slot-info">
+                                <p class="save-date">无存档数据</p>
+                                <p class="save-character">-</p>
+                                <p class="save-progress">进度: 0%</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="save-actions" style="margin-top: 20px;">
+                        <button id="quick-save-btn" class="btn btn-primary">快速存档</button>
+                        <button id="export-save-btn" class="btn btn-secondary">导出存档</button>
+                        <input type="file" id="import-save-btn" style="display: none;">
+                        <button id="import-save-trigger" class="btn btn-secondary">导入存档</button>
+                    </div>
+                </div>
+                
+                <!-- 预设管理系统 -->
+                <div id="preset-management-content" class="settings-tab-content">
+                    <h3>预设管理系统</h3>
+                    
+                    <div class="settings-panel">
+                        <h4>预设模板</h4>
+                        <div class="preset-templates">
+                            <div class="preset-template" data-template="modern-life">
+                                <h5>现代生活</h5>
+                                <p>体验现代都市生活</p>
+                                <button class="btn btn-small btn-primary apply-preset">应用</button>
+                            </div>
+                            
+                            <div class="preset-template" data-template="fantasy-adventure">
+                                <h5>奇幻冒险</h5>
+                                <p>展开奇幻世界冒险</p>
+                                <button class="btn btn-small btn-primary apply-preset">应用</button>
+                            </div>
+                            
+                            <div class="preset-template" data-template="ancient-empire">
+                                <h5>古代帝国</h5>
+                                <p>统治古代帝国</p>
+                                <button class="btn btn-small btn-primary apply-preset">应用</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>自定义预设</h4>
+                        <div class="custom-presets">
+                            <div class="preset-list">
+                                <!-- 自定义预设将动态生成 -->
+                            </div>
+                            
+                            <div class="preset-actions">
+                                <button id="create-preset-btn" class="btn btn-primary">创建预设</button>
+                                <button id="export-preset-btn" class="btn btn-secondary">导出预设</button>
+                                <input type="file" id="import-preset-btn" style="display: none;">
+                                <button id="import-preset-trigger" class="btn btn-secondary">导入预设</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>预设分享</h4>
+                        <div class="preset-share">
+                            <p>分享预设代码：</p>
+                            <div class="share-code-container">
+                                <input type="text" id="share-code" readonly>
+                                <button id="copy-share-code" class="btn btn-small btn-secondary">复制</button>
+                            </div>
+                            <p style="margin-top: 10px;">或输入他人分享的代码：</p>
+                            <div class="share-input-container">
+                                <input type="text" id="import-share-code" placeholder="输入分享代码">
+                                <button id="apply-share-code" class="btn btn-primary">应用</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据管理 -->
+                <div id="data-management-content" class="settings-tab-content">
+                    <h3>数据管理</h3>
+                    
+                    <div class="settings-panel">
+                        <h4>数据备份</h4>
+                        <div class="backup-options">
+                            <button id="backup-data-btn" class="btn btn-primary">创建备份</button>
+                            <button id="restore-data-btn" class="btn btn-secondary">恢复备份</button>
+                            <input type="file" id="import-backup-btn" style="display: none;">
+                            <button id="import-backup-trigger" class="btn btn-secondary">导入备份</button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>数据清除</h4>
+                        <div class="clear-data-options">
+                            <button id="clear-game-data-btn" class="btn btn-danger">清除游戏数据</button>
+                            <button id="clear-cache-btn" class="btn btn-secondary">清除缓存</button>
+                            <p style="margin-top: 10px; font-size: 12px; color: #666;">注意：清除数据将不可恢复，请谨慎操作！</p>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>使用统计</h4>
+                        <div class="usage-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">游戏时长：</span>
+                                <span id="play-time">0 小时 0 分钟</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">对话次数：</span>
+                                <span id="conversation-count">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">做出选择：</span>
+                                <span id="choice-count">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">解锁成就：</span>
+                                <span id="achievement-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <h4>错误日志</h4>
+                        <div class="error-logs">
+                            <div class="log-container">
+                                <textarea id="error-log" rows="10" readonly placeholder="暂无错误日志"></textarea>
+                            </div>
+                            <div class="log-actions">
+                                <button id="clear-logs-btn" class="btn btn-small btn-secondary">清除日志</button>
+                                <button id="export-logs-btn" class="btn btn-small btn-secondary">导出日志</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 底部操作区域 -->
+        <footer id="action-area">
+            <form id="action-form">
+                <!-- 输入框区域 -->
+                <div class="input-container">
+                    <textarea id="user-input" name="userInput" placeholder="输入你的选择...
+支持Markdown语法，如**粗体**
+按Ctrl+Enter发送" rows="3" autocomplete="off"></textarea>
+                    
+                    <!-- 快捷工具栏 -->
+                    <div class="input-toolbar">
+                        <div class="input-history-btn" title="历史记录">
+                            <span>📋</span>
+                            <div class="input-history" style="display: none;">
+                                <!-- 历史记录将动态添加到这里 -->
+                            </div>
+                        </div>
+                        <div class="markdown-shortcuts">
+                            <button type="button" class="shortcut-btn" data-format="bold" title="粗体 (Ctrl+B)">B</button>
+                            <button type="button" class="shortcut-btn" data-format="italic" title="斜体 (Ctrl+I)">I</button>
+                            <button type="button" class="shortcut-btn" data-format="list" title="列表">•</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 发送按钮 -->
+                <button type="submit" id="submit-btn" class="send-btn">发送</button>
+            </form>
+        </footer>
+    </div>
+    
+    <script src="游戏.js"></script>
+    <script src="game-memory-save-system.js"></script>
+    <script>
+        // 全局游戏实例
+        let game;
+        
+        // 页面加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查是否已经创建角色
+            const character = localStorage.getItem('character');
+            const apiConfig = localStorage.getItem('apiConfig');
+            
+            if (!character) {
+                // 显示角色创建页面
+                document.getElementById('character-creation').style.display = 'block';
+                document.getElementById('main-game').style.display = 'none';
+                document.getElementById('api-config').style.display = 'none';
+            } else if (!apiConfig) {
+                // 显示API配置页面
+                document.getElementById('character-creation').style.display = 'none';
+                document.getElementById('main-game').style.display = 'none';
+                document.getElementById('api-config').style.display = 'block';
+            } else {
+                // 显示主游戏页面
+                document.getElementById('character-creation').style.display = 'none';
+                document.getElementById('api-config').style.display = 'none';
+                document.getElementById('main-game').style.display = 'block';
+                
+                // 初始化游戏
+                game = new GameManager();
+                // 初始化记忆和存档系统
+                initGameSystems(game.gameState);
+            }
+        });
+    </script>
+    <script src="game-ui-optimization.js"></script>
+    <script src="game-debug-tools.js"></script>
+    <script src="game-logging-system.js"></script>
+</body>
+</html>
